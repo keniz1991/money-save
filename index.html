@@ -85,14 +85,62 @@ dialog{max-height:90dvh;overflow:auto}
   .entry .money,.entry .account{grid-column:2;text-align:left;max-width:none}
   .entry .asset-icon{grid-row:1/6}
 }
-</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 1.7</small></header><main><section id="login"><h2>Đăng nhập</h2><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember"><input id="remember" type="checkbox">Nhớ password</label><small style="display:block;margin-bottom:14px">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="journal">
+
+#plans {scroll-margin-top:12px}
+.plan {padding:16px 0;border-top:1px solid #f1e5d6;overflow-wrap:anywhere}
+.plan:last-child {padding-bottom:0}
+.plan h4 {font-size:17px;margin:0;color:#821d27}
+.plan p,#goal-list>p {line-height:1.5;margin:7px 0;font-size:14px}
+.plan progress {display:block;width:100%;height:10px;border:none;appearance:none;border-radius:9px;overflow:hidden;background:#f3e6d4;accent-color:#af712a}
+.plan progress::-webkit-progress-bar {background:#f3e6d4}
+.plan progress::-webkit-progress-value {background:linear-gradient(90deg,#902333,#d99835);border-radius:9px}
+.plan progress::-moz-progress-bar {background:#af712a}
+.plan .pace {padding:12px;background:#fcf3e5;border-radius:12px;color:#76222c;font-weight:600}
+.plan summary {cursor:pointer;padding:10px 0;font-size:14px;font-weight:600}
+.plan details {border-bottom:1px solid #f3e6d4}
+.plan a {color:#852637;display:block;margin:10px 0;font-size:14px}
+.plan .money {white-space:normal}
+.actions {display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.actions button {font-size:14px;padding:9px 13px}
+.secondary {background:#f8eddb;color:#821d27}
+#goal-form small,#fund-info {display:block;line-height:1.45;margin:2px 0 12px}
+#fund-source {text-overflow:ellipsis}
+#plans .journal-head {flex-wrap:wrap}
+@media(max-width:420px){#plans{padding:12px}#plans h3{font-size:16px}.plan .actions button{padding:8px 10px}}
+</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 1.8</small></header><main><section id="login"><h2>Đăng nhập</h2><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember"><input id="remember" type="checkbox">Nhớ password</label><small style="display:block;margin-bottom:14px">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
+  <div class="journal-head"><h3>Kế hoạch tiết kiệm</h3><button class="journal-link" id="add-goal">＋ Mục tiêu</button></div>
+  <div id="goal-list"></div>
+</section><section id="journal">
   <div class="journal-head">
     <h3 id="journal-title">Ghi chép gần đây</h3>
     <button class="journal-link" id="new-entry">＋ Ghi thu chi</button>
   </div>
   <div id="journal-list"></div>
   <button class="journal-link" id="history-toggle" aria-expanded="false" hidden>Xem ghi chép ›</button>
-</section><section id="report"><h3>Phân bổ tài sản</h3><div id="chart"></div><div id="legend"></div></section><section id="accounts"><h3>Tài khoản & tài sản</h3><input id="search" placeholder="Tìm tài khoản"><p id="empty-wallet" hidden>Ví đang trống.</p><div id="rows"></div></section><section id="settings" hidden><h3>Đồng bộ tự động</h3><button id="pull">Tải lại dữ liệu</button><p id="status" role="status"></p><button id="lock">Khóa ứng dụng</button></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav><dialog id="transaction">
+</section><section id="report"><h3>Phân bổ tài sản</h3><div id="chart"></div><div id="legend"></div></section><section id="accounts"><h3>Tài khoản & tài sản</h3><input id="search" placeholder="Tìm tài khoản"><p id="empty-wallet" hidden>Ví đang trống.</p><div id="rows"></div></section><section id="settings" hidden><h3>Đồng bộ tự động</h3><button id="pull">Tải lại dữ liệu</button><p id="status" role="status"></p><button id="lock">Khóa ứng dụng</button></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav>
+<dialog id="goal-editor">
+  <form id="goal-form">
+    <h3 id="goal-heading">Thêm mục tiêu</h3>
+    <label>Tên mục tiêu<input id="goal-name" placeholder="Du lịch châu Âu" maxlength="80" required></label>
+    <label>Số tiền cần có (₫)<input id="goal-target" type="number" min="1" max="1000000000000000" inputmode="numeric" placeholder="100000000" required></label>
+    <label>Tháng cần tiền<input type="month" id="goal-month" required placeholder="2027-05"></label>
+    <label>Ngày trong tháng<input type="number" id="goal-day" min="1" max="31" value="1" inputmode="numeric" required></label>
+    <small>Chọn ngày cần thanh toán sớm nhất. Nếu chỉ biết tháng, ví tính từ ngày 1.</small>
+    <label>Tiền mặt muốn giữ lại (₫)<input id="reserve" type="number" min="0" max="1000000000000000" value="0" inputmode="numeric" required></label>
+    <small>Khoản dự phòng này dùng để tính gợi ý nguồn tiền.</small>
+    <div class="actions"><button>Lưu mục tiêu</button><button type="button" class="secondary" id="close-goal">Hủy</button><button type="button" class="secondary" id="delete-goal">Xóa</button></div>
+  </form>
+</dialog>
+<dialog id="fund-editor">
+  <form id="fund-form">
+    <h3 id="fund-heading"></h3>
+    <label id="fund-label" for="fund-source"></label><select id="fund-source" required></select>
+    <label>Số tiền (₫)<input type="number" min="1" max="1000000000000000" id="fund-value" inputmode="numeric" required></label>
+    <small id="fund-info"></small>
+    <div class="actions"><button id="fund-save">Góp tiền</button><button type="button" class="secondary" id="close-fund">Hủy</button></div>
+  </form>
+</dialog>
+<dialog id="transaction">
   <form id="record">
     <h3>Ghi thu chi</h3>
     <label>Loại ghi chép<select id="direction"><option value="out">Chi tiền</option><option value="in">Thu tiền</option></select></label>
@@ -200,7 +248,7 @@ function renderAccounts() {
     name.className = 'asset-name';
     name.textContent = asset.name;
     const category = document.createElement('small');
-    category.textContent = asset.cat;
+    category.textContent = asset.goal ? 'Quỹ mục tiêu' : asset.cat;
     name.append(category);
     const amount = document.createElement('strong');
     amount.className = 'money';
@@ -208,7 +256,7 @@ function renderAccounts() {
     const button = document.createElement('button');
     button.textContent = 'Sửa';
     button.setAttribute('aria-label', 'Sửa ' + asset.name);
-    button.onclick = () => edit(index);
+    button.onclick = () => asset.goal ? openGoal(index) : edit(index);
     row.append(assetIcon(asset), name, amount, button);
     rows.append(row);
   });
@@ -275,7 +323,7 @@ function renderJournal() {
     const amount = document.createElement('strong');
     amount.className = 'money ' + (item.delta > 0 ? 'gain' : item.delta < 0 ? 'loss' : 'neutral');
     const sign = item.delta < 0 ? '−' : '+';
-    amount.textContent = hidden ? '••••••' : item.delta ? sign + fmt(Math.abs(item.delta)) : '—';
+    amount.textContent = hidden ? '••••••' : item.delta ? sign + fmt(Math.abs(item.delta)) : item.transfer ? fmt(item.transfer) : '—';
     const detail = document.createElement('small');
     detail.className = 'detail';
     detail.textContent = item.note;
@@ -325,11 +373,243 @@ $('record').onsubmit = async event => {
   await synchronize(withEntry(rows, {name:asset.name, cat:asset.cat, title, note, delta}));
 };
 
+
+// All deadlines use the calendar in Vietnam, independent of the phone's timezone.
+function todayInVietnam() {
+  return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+}
+
+function depositTerm(today, due) {
+  const start = new Date(today);
+  const cutoff = Date.parse(due) - 7 * 86400000;
+  for (const months of [12, 6, 3, 2, 1]) {
+    const maturity = new Date(start);
+    maturity.setUTCMonth(start.getUTCMonth() + months, 1);
+    const end = new Date(maturity);
+    end.setUTCMonth(end.getUTCMonth() + 1, 0);
+    maturity.setUTCDate(Math.min(start.getUTCDate(), end.getUTCDate()));
+    if (maturity.getTime() <= cutoff) return {months, maturity};
+  }
+  return null;
+}
+
+function planFor(asset, today = todayInVietnam()) {
+  const {target, due, reserve} = asset.goal;
+  const gap = Math.max(0, target - asset.amount);
+  const days = Math.round((Date.parse(due) - Date.parse(today)) / 86400000);
+  const daily = days > 0 ? Math.ceil(gap / days) : gap;
+  const sources = data.filter(row => !row.goal && row.amount > 0 &&
+    ['Tiền mặt','Tiết kiệm'].includes(row.cat) &&
+    !/euro|usd|eur\b|ngoại tệ|vàng|\$|€/i.test(row.name));
+  const cash = sources.filter(row => row.cat === 'Tiền mặt');
+  const deposits = sources.filter(row => row.cat === 'Tiết kiệm');
+  let cashLeft = Math.max(0, cash.reduce((sum,row) => sum + row.amount, 0) - reserve);
+  let missing = gap;
+  const suggestions = [];
+  for (const row of [...cash, ...deposits]) {
+    const liquid = row.cat === 'Tiền mặt';
+    const amount = Math.min(missing, row.amount, liquid ? cashLeft : row.amount);
+    if (amount <= 0) continue;
+    suggestions.push({row, amount, liquid});
+    if (liquid) cashLeft -= amount;
+    missing -= amount;
+  }
+  return {gap, days, daily, suggestions, missing, term:depositTerm(today, due)};
+}
+
+function element(parent, tag, text, className) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+
+function bankLink(parent, title, url) {
+  const link = element(parent, 'a', title + ' ↗');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+}
+
+function advice(parent, asset, plan) {
+  const {term, days, suggestions, missing, gap} = plan;
+  if (gap) {
+    element(parent, 'p', 'Phương án góp ngay, sau khi giữ lại ' + fmt(asset.goal.reserve) + ' tiền mặt:');
+    for (const {row, amount, liquid} of suggestions) {
+      element(parent, 'p', row.name + ' · ' + fmt(amount) + (liquid ? '' : ' (khi đáo hạn)'));
+    }
+    if (missing) element(parent, 'p', 'Cần thêm từ thu nhập mới: ' + fmt(missing) +
+      (days > 0 ? ' · ' + fmt(Math.ceil(missing / days)) + '/ngày nếu dùng hết các khoản gợi ý.' : '.'));
+    element(parent, 'p', 'Chỉ tính tiền tiết kiệm có thể rút đúng hạn. Các mục tiêu có thể cùng đề xuất một nguồn cho tới khi bạn góp tiền.');
+  }
+  if (!term) {
+    element(parent, 'p', 'Giữ tiền trong tài khoản có thể rút ngay để sẵn sàng thanh toán.');
+    return;
+  }
+  element(parent, 'p', 'Với khoản nhàn rỗi hôm nay, có thể gửi HDBank Online kỳ hạn ' +
+    term.months + ' tháng, dự kiến đáo hạn ' + dateLabel.format(term.maturity) +
+    '. Chừa ít nhất 7 ngày trước hạn và tắt tự động tái tục.');
+  bankLink(parent, 'HDBank · Tiết kiệm Online', 'https://hdbank.com.vn/vi/personal/product/detail/ngan-hang-dien-tu/tien-ich-chuc-nang/tiet-kiem-online');
+  if (gap) {
+    element(parent, 'p', 'Nếu góp dần, xem VPBank Easy Savings và chọn kỳ hạn kết thúc trước ngày cần tiền ít nhất 7 ngày.');
+    bankLink(parent, 'VPBank · Gửi góp Easy Savings', 'https://www.vpbank.com.vn/ca-nhan/tiet-kiem/tiet-kiem-gui-gop-easy-savings');
+  }
+  element(parent, 'p', 'So sánh lãi suất, mức gửi tối thiểu và điều kiện rút sớm tại ngày gửi. Kế hoạch chưa tính lãi.');
+}
+
+function renderPlans() {
+  const list = $('goal-list');
+  const opened = new Set(Array.from(list.querySelectorAll('details[open]'), el => el.dataset.goal));
+  list.replaceChildren();
+  if (!data.some(asset => asset.goal)) {
+    element(list, 'p', 'Thêm mục tiêu để tính số tiền cần góp mỗi ngày và chọn nguồn tiền phù hợp.');
+  }
+  data.forEach((asset, index) => {
+    if (!asset.goal) return;
+    const {target, due} = asset.goal;
+    const plan = planFor(asset);
+    const card = element(list, 'article', '', 'plan');
+    const heading = element(card, 'div', '', 'journal-head');
+    element(heading, 'h4', asset.name);
+    element(heading, 'small', 'Hạn ' + dateLabel.format(Date.parse(due)));
+    const percent = Math.min(100, Math.floor(asset.amount / target * 100));
+    element(card, 'p', fmt(asset.amount) + ' / ' + fmt(target) + ' · ' + percent + '%', 'money');
+    const bar = element(card, 'progress', '');
+    bar.max = target;
+    bar.value = asset.amount;
+    bar.setAttribute('aria-label', asset.name);
+    let pace = 'Đã đạt mục tiêu';
+    if (plan.gap) {
+      element(card, 'p', 'Còn thiếu ' + fmt(plan.gap));
+      pace = plan.days > 0 ? fmt(plan.daily) + '/ngày trong ' + plan.days + ' ngày'
+        : plan.days === 0 ? 'Đến hạn hôm nay' : 'Đã quá hạn · Có thể sửa ngày cần tiền';
+    }
+    element(card, 'p', pace, 'pace');
+    const details = element(card, 'details', '');
+    details.dataset.goal = asset.name;
+    details.open = opened.has(asset.name);
+    element(details, 'summary', 'Nguồn tiền và gợi ý gửi tiết kiệm');
+    advice(details, asset, plan);
+    const actions = element(card, 'div', '', 'actions');
+    if (plan.gap) element(actions, 'button', '＋ Góp tiền').onclick = () => openFund(index, false);
+    if (asset.amount) element(actions, 'button', 'Rút về ví', 'secondary').onclick = () => openFund(index, true);
+    element(actions, 'button', 'Sửa', 'secondary').onclick = () => openGoal(index);
+  });
+}
+
+let goalIndex = -1;
+let withdrawing = false;
+
+function openGoal(index) {
+  if (busy || !checkSession()) return;
+  goalIndex = index;
+  const asset = data[index];
+  const goal = asset?.goal;
+  $('goal-heading').textContent = goal ? 'Sửa mục tiêu' : 'Thêm mục tiêu';
+  $('goal-name').value = asset?.name || '';
+  $('goal-target').value = goal?.target || '';
+  $('goal-month').value = goal?.due.slice(0,7) || '';
+  $('goal-day').value = goal ? Number(goal.due.slice(-2)) : 1;
+  $('reserve').value = goal?.reserve || 0;
+  $('delete-goal').hidden = !goal;
+  $('goal-editor').showModal();
+}
+
+$('add-goal').onclick = () => openGoal(-1);
+$('close-goal').onclick = () => $('goal-editor').close();
+$('close-fund').onclick = () => $('fund-editor').close();
+$('goal-form').onsubmit = async event => {
+  event.preventDefault();
+  if (busy || !checkSession()) return;
+  const name = $('goal-name').value.trim();
+  const target = Number($('goal-target').value);
+  const reserve = Number($('reserve').value);
+  const due = $('goal-month').value + '-' + $('goal-day').value.padStart(2, '0');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(due) || !Number.isFinite(Date.parse(due)) ||
+      new Date(due).toISOString().slice(0,10) !== due || due < todayInVietnam()) {
+    return alert('Chọn ngày hợp lệ từ hôm nay trở đi.');
+  }
+  if (!name || data.some((item,i) => i !== goalIndex && item.name.toLowerCase() === name.toLowerCase())) {
+    return alert('Nhập tên mục tiêu riêng, khác các tài khoản hiện có.');
+  }
+  if (!Number.isSafeInteger(target) || target < 1 || !Number.isSafeInteger(reserve) || reserve < 0) return;
+  const rows = data.slice();
+  const previous = rows[goalIndex];
+  const asset = {...previous, name, cat:'Tiết kiệm', amount:previous?.amount || 0, goal:{target, due, reserve}};
+  if (previous) rows[goalIndex] = asset;
+  else rows.push(asset);
+  await synchronize(withEntry(rows, {name, cat:asset.cat, title:previous ? 'Sửa mục tiêu' : 'Tạo mục tiêu', note:'Kế hoạch tiết kiệm', delta:0}));
+};
+
+$('delete-goal').onclick = async () => {
+  const asset = data[goalIndex];
+  if (asset.amount) return alert('Hãy rút hết tiền về ví trước khi xóa mục tiêu.');
+  if (!confirm('Xóa mục tiêu ' + asset.name + '?')) return;
+  await synchronize(withEntry(data.filter((_,i) => i !== goalIndex),
+    {name:asset.name, cat:asset.cat, title:'Xóa mục tiêu', note:'Kế hoạch tiết kiệm', delta:0}));
+};
+
+function openFund(index, reverse) {
+  if (busy || !checkSession()) return;
+  goalIndex = index;
+  withdrawing = reverse;
+  const asset = data[index];
+  const plan = planFor(asset);
+  $('fund-heading').textContent = asset.name;
+  $('fund-label').textContent = reverse ? 'Chuyển về tài khoản' : 'Nguồn góp';
+  $('fund-save').textContent = reverse ? 'Rút về ví' : 'Góp tiền';
+  const select = $('fund-source');
+  select.replaceChildren();
+  data.forEach((row,i) => {
+    if (!row.goal && ['Tiền mặt','Tiết kiệm'].includes(row.cat) && (reverse || row.amount > 0)) {
+      select.add(new Option(row.name + ' · ' + fmt(row.amount), String(i)));
+    }
+  });
+  if (!reverse) select.add(new Option('Thu nhập mới chưa ghi vào ví', 'new'));
+  if (!select.options.length) return alert('Hãy thêm tài khoản tiền mặt để nhận tiền.');
+  if (!reverse) select.value = plan.suggestions.length ? String(data.indexOf(plan.suggestions[0].row)) : 'new';
+  $('fund-value').value = hidden ? '' : reverse ? asset.amount : plan.daily;
+  $('fund-source').onchange();
+  $('fund-editor').showModal();
+}
+
+$('fund-source').onchange = () => {
+  $('fund-info').textContent = $('fund-source').value === 'new'
+    ? 'Khoản thu mới sẽ làm tăng tổng tài sản.'
+    : 'Chỉ chuyển số dư giữa các tài khoản trong ví. Bạn tự thực hiện giao dịch tại ngân hàng.';
+};
+
+$('fund-form').onsubmit = async event => {
+  event.preventDefault();
+  if (busy || !checkSession()) return;
+  const value = Number($('fund-value').value);
+  const source = $('fund-source').value;
+  const asset = data[goalIndex];
+  const amount = asset.amount + (withdrawing ? -value : value);
+  if (!Number.isSafeInteger(value) || value <= 0 || amount < 0 || amount > 1e15) return alert('Kiểm tra số tiền và số dư mục tiêu.');
+  const rows = data.slice();
+  let note = 'Thu nhập mới';
+  if (source !== 'new') {
+    const other = data[Number(source)];
+    if (!other || other.goal || other.cat === 'Nợ') return;
+    const remaining = other.amount + (withdrawing ? value : -value);
+    if (remaining < 0 || remaining > 1e15) return alert('Số dư tài khoản không phù hợp. Hãy chọn lại số tiền.');
+    rows[Number(source)] = {...other, amount:remaining};
+    note = (withdrawing ? 'Về ' : 'Từ ') + other.name;
+  }
+  rows[goalIndex] = {...asset, amount};
+  await synchronize(withEntry(rows, {title:withdrawing ? 'Rút từ mục tiêu' : 'Góp tiết kiệm',
+    name:asset.name, cat:asset.cat, note, delta:source === 'new' ? value : 0,
+    transfer:source === 'new' ? 0 : value}));
+};
+
 function render(){
   $('empty-wallet').hidden = data.length > 0;
   let sums=groups.map(g=>data.filter(r=>r.cat===g).reduce((s,r)=>s+r.amount,0));$('total').textContent=fmt(sums.slice(0,4).reduce((a,b)=>a+b,0)-sums[4]);$('tiles').replaceChildren();$('legend').replaceChildren();groups.forEach((g,i)=>{let d=document.createElement('div');d.textContent=g;let s=document.createElement('strong');s.className='money';s.textContent=fmt(sums[i]);d.append(s);$('tiles').append(d);let l=document.createElement('p');l.textContent='● '+g+' · '+fmt(sums[i]);l.style.color=colors[i];$('legend').append(l)});let sum=sums.reduce((a,b)=>a+b,0),p=0;$('chart').style.background=sum?'conic-gradient('+sums.map((n,i)=>{let a=p;p+=n/sum*100;return colors[i]+' '+a+'% '+p+'%'}).join(',')+')':'#ead9bf';
   renderAccounts();
   renderJournal();
+  renderPlans();
 }
 const sessionDuration = 5 * 60 * 1000;
 const leaseStorageKey = 'money-save-cloud-unlock';
@@ -454,6 +734,11 @@ function lock() {
   data = [];
   entries = [];
   expanded = false;
+  for (const id of ['goal-editor','fund-editor']) $(id).close();
+  $('goal-form').reset();
+  $('fund-form').reset();
+  $('fund-heading').textContent = '';
+  $('fund-source').replaceChildren();
   $('transaction').close();
   $('record').reset();
   $('source-account').replaceChildren();
@@ -581,10 +866,11 @@ $('remove').onclick = () => {
 };
 $('eye').onclick=()=>{hidden=!hidden;render()};$('search').oninput=render;$('lock').onclick=lock;document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('settings').hidden=b.dataset.go!=='settings';$(b.dataset.go).scrollIntoView({behavior:'smooth'})});
 async function synchronize(rows) {
-  if (busy || !checkSession() || (!rows && ($('editor').open || $('transaction').open))) return;
+  const activeDialog = ['goal-editor','fund-editor','transaction','editor'].map($).find(dialog => dialog.open);
+  if (busy || !checkSession() || (!rows && activeDialog)) return;
   busy = true;
   const key = sessionKey;
-  const editor = $('transaction').open ? $('transaction') : $('editor');
+  const editor = activeDialog || $('editor');
   const controls = editor.querySelectorAll('button, input, select');
   controls.forEach(control => control.disabled = true);
   try {
@@ -595,7 +881,7 @@ async function synchronize(rows) {
     loadRows(rows || wallet.rows);
     sha = wallet.sha;
     key.ticket = wallet.ticket;
-    if (rows) editor.close();
+    if (rows && editor.open) editor.close();
     $('session-warning').textContent = '';
     $('status').textContent = 'Đã đồng bộ';
     render();
