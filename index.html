@@ -1,5 +1,60 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#821d27"><link rel="manifest" href="manifest.json"><title>Money Save</title><style>
-*{box-sizing:border-box}body{margin:0;background:#fff8ed;color:#51382b;font:16px -apple-system,BlinkMacSystemFont,sans-serif}header{background:#821d27;color:#ffe1a0;padding:calc(env(safe-area-inset-top) + 20px) 20px 20px;font-size:25px;font-weight:800}main{max-width:650px;margin:auto;padding:16px 16px 110px}section{background:#fff;border:1px solid #ead9bf;border-radius:20px;padding:18px;margin-bottom:14px}h2,h3{margin:0 0 12px}input,select,button{font:inherit;min-height:46px;border-radius:12px;padding:10px;border:1px solid #dbc9ae}input,select{width:100%;margin:6px 0;background:white}button{background:#821d27;color:white;border:0;cursor:pointer}small{color:#806a55}strong.money{color:#ad202d;white-space:nowrap}#total{font-size:clamp(24px,7vw,38px)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #eee1d2}.row button{background:#f8eddb;color:#821d27}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{background:#fbf0dd;border-radius:12px;padding:12px}.grid strong{display:block;margin-top:6px;font-size:14px}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ead9bf;display:flex;justify-content:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom));gap:4px}nav button{background:white;color:#821d27;font-size:12px;flex:1;max-width:130px}nav button:nth-child(3){background:#821d27;color:white;font-size:22px}#chart{width:145px;height:145px;border-radius:50%;margin:12px auto;display:grid;place-items:center}#chart:after{content:'Tài sản';background:white;border-radius:50%;width:96px;height:96px;display:grid;place-items:center} [hidden]{display:none!important}label{display:block}.remember{display:flex;align-items:center;gap:9px;width:fit-content;margin:4px 0 12px}.remember input{width:20px;height:20px;min-height:0;margin:0;accent-color:#821d27}#status{overflow-wrap:anywhere}dialog{border:0;border-radius:18px;width:min(92%,480px);color:#51382b}dialog::backdrop{background:#321a1680}</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 1.5.1</small></header><main><section id="login"><h2>Đăng nhập</h2><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember"><input id="remember" type="checkbox">Nhớ password</label><small style="display:block;margin-bottom:14px">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="report"><h3>Phân bổ tài sản</h3><div id="chart"></div><div id="legend"></div></section><section id="accounts"><h3>Tài khoản & tài sản</h3><input id="search" placeholder="Tìm tài khoản"><p id="empty-wallet" hidden>Ví đang trống.</p><div id="rows"></div></section><section id="settings" hidden><h3>Đồng bộ tự động</h3><button id="pull">Tải lại dữ liệu</button><p id="status" role="status"></p><button id="lock">Khóa ứng dụng</button></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav><dialog id="editor"><form id="edit"><h3>Thông tin tài sản</h3><label>Tên<input id="name" required maxlength="100"></label><label>Nhóm<select id="cat"><option>Tiền mặt</option><option>Tiết kiệm</option><option>Đầu tư</option><option>Khác</option><option>Nợ</option></select></label><label>Số tiền VNĐ<input id="amount" type="number" min="0" max="1000000000000000" step="1" required></label><button>Lưu</button> <button type="button" id="cancel">Hủy</button> <button type="button" id="remove">Xóa</button></form></dialog><script>
+*{box-sizing:border-box}body{margin:0;background:#fff8ed;color:#51382b;font:16px -apple-system,BlinkMacSystemFont,sans-serif}header{background:#821d27;color:#ffe1a0;padding:calc(env(safe-area-inset-top) + 20px) 20px 20px;font-size:25px;font-weight:800}main{max-width:650px;margin:auto;padding:16px 16px 110px}section{background:#fff;border:1px solid #ead9bf;border-radius:20px;padding:18px;margin-bottom:14px}h2,h3{margin:0 0 12px}input,select,button{font:inherit;min-height:46px;border-radius:12px;padding:10px;border:1px solid #dbc9ae}input,select{width:100%;margin:6px 0;background:white}button{background:#821d27;color:white;border:0;cursor:pointer}small{color:#806a55}strong.money{color:#ad202d;white-space:nowrap}#total{font-size:clamp(24px,7vw,38px)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #eee1d2}.row button{background:#f8eddb;color:#821d27}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{background:#fbf0dd;border-radius:12px;padding:12px}.grid strong{display:block;margin-top:6px;font-size:14px}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ead9bf;display:flex;justify-content:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom));gap:4px}nav button{background:white;color:#821d27;font-size:12px;flex:1;max-width:130px}nav button:nth-child(3){background:#821d27;color:white;font-size:22px}#chart{width:145px;height:145px;border-radius:50%;margin:12px auto;display:grid;place-items:center}#chart:after{content:'Tài sản';background:white;border-radius:50%;width:96px;height:96px;display:grid;place-items:center} [hidden]{display:none!important}label{display:block}.remember{display:flex;align-items:center;gap:9px;width:fit-content;margin:4px 0 12px}.remember input{width:20px;height:20px;min-height:0;margin:0;accent-color:#821d27}#status{overflow-wrap:anywhere}dialog{border:0;border-radius:18px;width:min(92%,480px);color:#51382b}dialog::backdrop{background:#321a1680}
+#rows .row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto 52px;
+  gap: 14px;
+  align-items: center;
+  padding: 13px 0;
+}
+#rows .row:last-child { border-bottom: 0 }
+.asset-icon {
+  width: 42px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #fbf1df;
+  color: #8c5023;
+  font: 700 21px/1 system-ui, sans-serif;
+}
+.asset-icon img { width: 76%; height: 76%; object-fit: contain }
+.asset-icon.hdb { background: #d51f2a }
+.asset-icon.vpb { background: #eff9f1 }
+.asset-icon.tcb { background: #fff1ee }
+.asset-icon.vikki, .asset-icon.tikop {
+  font: 800 14px/1 Arial, sans-serif;
+  letter-spacing: -.6px;
+  background: #edf4ff;
+  color: #114899;
+}
+.asset-icon.tikop { color: #007557; background: #e0f8ec }
+.asset-icon.vikki span { background: linear-gradient(110deg,#174da3 35%,#dc2636 40% 68%,#e57516 70%); background-clip:text; -webkit-background-clip:text; color:transparent }
+.asset-icon.stock { background: #e9f4ec }
+.asset-icon.euro { background: #eaf1ff; color: #2859a5 }
+.asset-icon.gold { background: #fff4ce }
+.asset-icon.safe { background: #eef1f6 }
+.asset-name { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere }
+.asset-name small { display:block; font-weight:400; margin-top:3px }
+.money { font-variant-numeric: tabular-nums }
+#rows .money { text-align: right; padding-right: 8px }
+#rows button { padding: 0; min-height: 44px }
+@media (max-width: 540px) {
+  main { padding-inline: 10px }
+  #accounts { padding-inline: 12px }
+  #rows .row { grid-template-columns: 36px minmax(0,1fr) auto 44px; gap: 8px; font-size: 14px }
+  .asset-icon { width: 36px; border-radius: 11px }
+  .asset-icon.vikki, .asset-icon.tikop { font-size: 13px }
+  #rows .money { padding-right: 0 }
+  .asset-name small { font-size: 12px }
+}
+@media (max-width: 370px) {
+  #rows .row { grid-template-columns:36px minmax(0,1fr) 44px; row-gap:4px }
+  .asset-icon { grid-row:1 / 3 }
+  #rows .money { grid-column:2; text-align:left; white-space:normal; overflow-wrap:anywhere }
+  #rows button { grid-column:3; grid-row:1 / 3 }
+}
+</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 1.6</small></header><main><section id="login"><h2>Đăng nhập</h2><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember"><input id="remember" type="checkbox">Nhớ password</label><small style="display:block;margin-bottom:14px">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="report"><h3>Phân bổ tài sản</h3><div id="chart"></div><div id="legend"></div></section><section id="accounts"><h3>Tài khoản & tài sản</h3><input id="search" placeholder="Tìm tài khoản"><p id="empty-wallet" hidden>Ví đang trống.</p><div id="rows"></div></section><section id="settings" hidden><h3>Đồng bộ tự động</h3><button id="pull">Tải lại dữ liệu</button><p id="status" role="status"></p><button id="lock">Khóa ứng dụng</button></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav><dialog id="editor"><form id="edit"><h3>Thông tin tài sản</h3><label>Tên<input id="name" required maxlength="100"></label><label>Nhóm<select id="cat"><option>Tiền mặt</option><option>Tiết kiệm</option><option>Đầu tư</option><option>Khác</option><option>Nợ</option></select></label><label>Số tiền VNĐ<input id="amount" type="number" min="0" max="1000000000000000" step="1" required></label><button>Lưu</button> <button type="button" id="cancel">Hủy</button> <button type="button" id="remove">Xóa</button></form></dialog><script>
 const $=id=>document.getElementById(id), groups=['Tiền mặt','Tiết kiệm','Đầu tư','Khác','Nợ'], colors=['#b67b38','#d9a83d','#922b32','#79513b','#4c3330'];let data=[],hidden=false,idx=-1,sha=null,busy=false,timer;const fmt=n=>hidden?'••••••':n.toLocaleString('vi-VN')+' ₫';
 const api = 'https://money-save-api.keniz1991.workers.dev/wallet';
 async function requestWallet(body) {
@@ -15,9 +70,107 @@ async function requestWallet(body) {
   return result;
 }
 
+
+// Square bank marks from ducnd-dev/vue-bank-ui, embedded for offline display.
+const bankMarks = {
+  hdb: `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M5.7301 4.31813C6.4071 3.79099 7.11761 3.2515 7.95858 3.02406C8.20893 2.95707 8.66203 3.01878 8.66379 3.35199C8.76076 4.75537 8.60208 6.17108 8.79249 7.56917C9.02521 9.73242 9.50124 12.0085 10.9593 13.7028C11.5164 14.3868 12.3203 14.7765 13.052 15.2419C10.4744 15.6456 7.87924 15.9365 5.27699 16.0811C4.06226 16.0952 2.80699 16.201 1.63633 15.8167C0.823572 15.598 0.185352 14.8981 0.0601765 14.066C-0.206042 12.5021 0.455091 10.9789 1.17794 9.63016C2.36093 7.60796 3.91946 5.80437 5.7301 4.31813Z" fill="url(#paint0_linear_11_174)"/>
+<path d="M39.0251 11.8626C39.3318 11.711 39.6721 11.7409 40 11.8009C39.9965 12.2893 39.8872 12.7723 39.6597 13.2078C37.4048 17.9345 34.8273 22.5325 31.6256 26.688C29.6104 29.2867 27.3361 31.7302 24.6034 33.5885C22.4508 35.043 19.9137 36.1167 17.2745 36.0391C15.9663 36.0091 14.8274 35.2405 13.8701 34.4189C11.9995 32.7387 10.6543 30.5614 9.57001 28.3135C8.1208 25.3005 7.23751 22.023 6.93604 18.6961C14.6176 18.3982 22.2216 16.9966 29.6298 14.9849C32.8051 14.0875 35.9732 13.1285 39.0251 11.8626Z" fill="url(#paint1_linear_11_174)"/>
+<defs>
+<linearGradient id="paint0_linear_11_174" x1="0.000232877" y1="9.55259" x2="13.052" y2="9.55259" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F9A51A"/>
+<stop offset="0.5" stop-color="#FFDC00"/>
+<stop offset="1" stop-color="#FFDC00"/>
+</linearGradient>
+<linearGradient id="paint1_linear_11_174" x1="6.93604" y1="23.8971" x2="40" y2="23.8971" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F9A51A"/>
+<stop offset="0.5" stop-color="#FFDC00"/>
+<stop offset="1" stop-color="#FFDC00"/>
+</linearGradient>
+</defs>
+</svg>
+`,
+  tcb: `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M26.6683 7L20.0048 13.6452V13.6644L26.6683 20.3096L20.0048 26.9548V26.9692L26.6683 33.6144L40 20.3096L26.6683 7Z" fill="#EC1C24"/>
+<path d="M13.3365 7L19.9904 13.6452V13.6644L13.3365 20.3096L19.9904 26.9548V26.9692L13.3365 33.6144L0 20.3096L13.3365 7Z" fill="#EC1C24"/>
+</svg>
+`,
+  vpb: `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M39.365 15.4263H34.784C32.1261 15.4263 29.6051 16.5851 27.8692 18.6032L20.6302 27.0147V36.6249C22.964 36.2964 24.1885 34.726 24.1885 34.726L39.8332 16.4876C40.2042 16.0797 39.916 15.4299 39.365 15.4299" fill="#E10600"/>
+<path d="M0.634966 15.4263H5.21602C7.87389 15.4263 10.3949 16.5851 12.1308 18.6032L19.3697 27.0147V36.6249C17.036 36.2964 15.8115 34.726 15.8115 34.726L0.166777 16.4876C-0.204173 16.0797 0.0839434 15.4299 0.634966 15.4299" fill="#E10600"/>
+<path d="M29.2485 3.62485V12.9931C29.2485 14.3216 28.7731 15.6068 27.9052 16.6141L20.6302 25.0689V11.9606L28.1573 3.21691C28.5354 2.78008 29.2521 3.04723 29.2521 3.62485" fill="#E10600"/>
+<path d="M10.7515 3.62485V12.9931C10.7515 14.3216 11.2269 15.6068 12.0948 16.6141L19.3698 25.0689V11.9606L11.8427 3.21691C11.4646 2.78008 10.7479 3.04723 10.7479 3.62485" fill="#E10600"/>
+</svg>
+`
+};
+
+const assetTypes = [
+  [/hdbank|^hdb$/, 'hdb', 'HDB'],
+  [/techcombank|^tcb$/, 'tcb', 'TCB'],
+  [/vpbank|^vpb$/, 'vpb', 'VPB'],
+  [/vikki/, 'vikki', 'Vikki'],
+  [/tikop/, 'tikop', 'Tikop'],
+  [/chungkhoan|cophieu|etf/, 'stock', '📈'],
+  [/batdongsan|dat|nhapho/, 'land', '🏡'],
+  [/vang|gold/, 'gold', '🪙'],
+  [/euro|eur|€/, 'euro', '€'],
+  [/^ket/, 'safe', '🔐'],
+  [/bank|nganhang|^tk/, 'bank', '🏦']
+];
+const groupIcons = {'Tiền mặt':'💵','Tiết kiệm':'🐷','Đầu tư':'📊','Khác':'💼','Nợ':'🧾'};
+
+function assetIcon(asset) {
+  const name = asset.name.toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[\s._-]/g, '');
+  const type = assetTypes.find(([pattern]) => pattern.test(name));
+  const icon = document.createElement('span');
+  icon.className = 'asset-icon ' + (type ? type[1] : 'other');
+  icon.setAttribute('aria-hidden', 'true');
+  const mark = type && bankMarks[type[1]];
+  if (mark) {
+    const image = document.createElement('img');
+    image.alt = '';
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mark);
+    icon.append(image);
+  } else {
+    const symbol = document.createElement('span');
+    symbol.textContent = type ? type[2] : groupIcons[asset.cat];
+    icon.append(symbol);
+  }
+  return icon;
+}
+
+function renderAccounts() {
+  const rows = $('rows');
+  const query = $('search').value.trim().toLowerCase();
+  rows.replaceChildren();
+  data.forEach((asset, index) => {
+    if (!asset.name.toLowerCase().includes(query)) return;
+    const row = document.createElement('div');
+    row.className = 'row';
+    const name = document.createElement('div');
+    name.className = 'asset-name';
+    name.textContent = asset.name;
+    const category = document.createElement('small');
+    category.textContent = asset.cat;
+    name.append(category);
+    const amount = document.createElement('strong');
+    amount.className = 'money';
+    amount.textContent = fmt(asset.amount);
+    const button = document.createElement('button');
+    button.textContent = 'Sửa';
+    button.setAttribute('aria-label', 'Sửa ' + asset.name);
+    button.onclick = () => edit(index);
+    row.append(assetIcon(asset), name, amount, button);
+    rows.append(row);
+  });
+}
+
 function render(){
   $('empty-wallet').hidden = data.length > 0;
-  let sums=groups.map(g=>data.filter(r=>r.cat===g).reduce((s,r)=>s+r.amount,0));$('total').textContent=fmt(sums.slice(0,4).reduce((a,b)=>a+b,0)-sums[4]);$('tiles').replaceChildren();$('legend').replaceChildren();groups.forEach((g,i)=>{let d=document.createElement('div');d.textContent=g;let s=document.createElement('strong');s.className='money';s.textContent=fmt(sums[i]);d.append(s);$('tiles').append(d);let l=document.createElement('p');l.textContent='● '+g+' · '+fmt(sums[i]);l.style.color=colors[i];$('legend').append(l)});let sum=sums.reduce((a,b)=>a+b,0),p=0;$('chart').style.background=sum?'conic-gradient('+sums.map((n,i)=>{let a=p;p+=n/sum*100;return colors[i]+' '+a+'% '+p+'%'}).join(',')+')':'#ead9bf';$('rows').replaceChildren();data.forEach((r,i)=>{if(!r.name.toLowerCase().includes($('search').value.toLowerCase()))return;let d=document.createElement('div');d.className='row';let t=document.createElement('div');t.textContent=r.name;let s=document.createElement('small');s.style.display='block';s.textContent=r.cat;t.append(s);let m=document.createElement('strong');m.className='money';m.textContent=fmt(r.amount);let b=document.createElement('button');b.textContent='Sửa';b.onclick=()=>edit(i);d.append(t,m,b);$('rows').append(d)})}
+  let sums=groups.map(g=>data.filter(r=>r.cat===g).reduce((s,r)=>s+r.amount,0));$('total').textContent=fmt(sums.slice(0,4).reduce((a,b)=>a+b,0)-sums[4]);$('tiles').replaceChildren();$('legend').replaceChildren();groups.forEach((g,i)=>{let d=document.createElement('div');d.textContent=g;let s=document.createElement('strong');s.className='money';s.textContent=fmt(sums[i]);d.append(s);$('tiles').append(d);let l=document.createElement('p');l.textContent='● '+g+' · '+fmt(sums[i]);l.style.color=colors[i];$('legend').append(l)});let sum=sums.reduce((a,b)=>a+b,0),p=0;$('chart').style.background=sum?'conic-gradient('+sums.map((n,i)=>{let a=p;p+=n/sum*100;return colors[i]+' '+a+'% '+p+'%'}).join(',')+')':'#ead9bf';
+  renderAccounts();
+}
 const sessionDuration = 5 * 60 * 1000;
 const leaseStorageKey = 'money-save-cloud-unlock';
 const authButton = $('auth').querySelector('button');
