@@ -107,7 +107,22 @@ dialog{max-height:90dvh;overflow:auto}
 #fund-source {text-overflow:ellipsis}
 #plans .journal-head {flex-wrap:wrap}
 @media(max-width:420px){#plans{padding:12px}#plans h3{font-size:16px}.plan .actions button{padding:8px 10px}}
-</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 1.8</small></header><main><section id="login"><h2>Đăng nhập</h2><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember"><input id="remember" type="checkbox">Nhớ password</label><small style="display:block;margin-bottom:14px">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
+
+#editor fieldset {margin:8px 0 14px;padding:12px;border:1px solid #e7d3b6;border-radius:14px;min-width:0}
+#editor legend {font-weight:600;color:#821d27}
+#editor small {display:block;line-height:1.55;overflow-wrap:anywhere}
+#editor input {min-width:0}
+#rows .asset-extra {grid-column:2/-1;line-height:1.55;overflow-wrap:anywhere}
+.asset-prices {display:grid;grid-template-columns:1fr 1.45fr;gap:8px;padding:10px 12px;background:#fcf5e9;border-radius:10px}
+.asset-prices div+div {border-left:1px solid #e7d3b6;padding-left:12px}
+.asset-prices strong,.asset-prices small {display:block}
+.asset-prices strong.money {white-space:normal}
+@media(max-width:540px){
+  #rows .asset-extra {grid-column:1/-1}
+  #rows .asset-prices {font-size:14px}
+  #rows .asset-prices small {font-size:12px}
+}
+</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 1.9</small></header><main><section id="login"><h2>Đăng nhập</h2><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember"><input id="remember" type="checkbox">Nhớ password</label><small style="display:block;margin-bottom:14px">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
   <div class="journal-head"><h3>Kế hoạch tiết kiệm</h3><button class="journal-link" id="add-goal">＋ Mục tiêu</button></div>
   <div id="goal-list"></div>
 </section><section id="journal">
@@ -128,6 +143,12 @@ dialog{max-height:90dvh;overflow:auto}
     <small>Chọn ngày cần thanh toán sớm nhất. Nếu chỉ biết tháng, ví tính từ ngày 1.</small>
     <label>Tiền mặt muốn giữ lại (₫)<input id="reserve" type="number" min="0" max="1000000000000000" value="0" inputmode="numeric" required></label>
     <small>Khoản dự phòng này dùng để tính gợi ý nguồn tiền.</small>
+    <details><summary>Thông tin gửi tiết kiệm (nếu có)</summary>
+      <label>Lãi suất (%/năm)<input id="goal-apr" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
+      <label>Ngày gửi<input id="goal-opened" type="date"></label>
+      <label>Kỳ hạn (tháng)<input id="goal-months" type="number" min="1" max="600" step="1" inputmode="numeric"></label>
+      <small>Lãi dự tính theo số dư hiện tại nếu giữ cố định suốt kỳ.</small>
+    </details>
     <div class="actions"><button>Lưu mục tiêu</button><button type="button" class="secondary" id="close-goal">Hủy</button><button type="button" class="secondary" id="delete-goal">Xóa</button></div>
   </form>
 </dialog>
@@ -150,7 +171,22 @@ dialog{max-height:90dvh;overflow:auto}
     <label>Ghi chú<input id="memo" maxlength="100" placeholder="Không bắt buộc"></label>
     <button>Lưu</button> <button type="button" id="cancel-entry">Hủy</button>
   </form>
-</dialog><dialog id="editor"><form id="edit"><h3>Thông tin tài sản</h3><label>Tên<input id="name" required maxlength="100"></label><label>Nhóm<select id="cat"><option>Tiền mặt</option><option>Tiết kiệm</option><option>Đầu tư</option><option>Khác</option><option>Nợ</option></select></label><label>Số tiền VNĐ<input id="amount" type="number" min="0" max="1000000000000000" step="1" required></label><label>Ghi chú<input id="asset-note" maxlength="100" placeholder="Không bắt buộc"></label><button>Lưu</button> <button type="button" id="cancel">Hủy</button> <button type="button" id="remove">Xóa</button></form></dialog><script>
+</dialog><dialog id="editor"><form id="edit"><h3>Thông tin tài sản</h3><label>Tên<input id="name" required maxlength="100"></label><label>Nhóm<select id="cat"><option>Tiền mặt</option><option>Tiết kiệm</option><option>Đầu tư</option><option>Khác</option><option>Nợ</option></select></label><label><span id="amount-label">Số tiền VNĐ</span><input id="amount" type="number" min="0" max="1000000000000000" step="1" required></label><fieldset id="deposit-fields" hidden>
+  <legend>Thông tin gửi tiết kiệm</legend>
+  <label>Lãi suất (%/năm)<input id="apr" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="Ví dụ 5.5"></label>
+  <label>Ngày gửi<input id="opened" type="date"></label>
+  <label>Kỳ hạn (tháng)<input id="months" type="number" min="1" max="600" step="1" inputmode="numeric"></label>
+  <small id="interest"></small>
+</fieldset>
+<fieldset id="price-fields" hidden>
+  <legend>Định giá khoản đầu tư</legend>
+  <label>Tiền gốc đã bỏ ra (₫)<input id="principal" type="number" min="0" max="1000000000000000" inputmode="numeric" placeholder="Để trống nếu chưa rõ"></label>
+  <label>Nguồn giá<select id="pricing"><option value="manual">Tự nhập giá</option><option value="gold">Nhẫn BTMC 999.9 (24K) · bán ra</option><option value="EUR">EUR/VND</option><option value="USD">USD/VND</option></select></label>
+  <label>Số lượng<input id="quantity" type="number" step="any" min="0" inputmode="decimal"></label>
+  <label>Đơn vị<input id="unit" maxlength="18" placeholder="m², cổ phiếu, lô…"></label>
+  <label id="quote-box">Đơn giá hiện tại (₫)<input type="number" id="unit-price" min="0" step="any" inputmode="decimal"></label>
+  <small id="valuation"></small>
+</fieldset><label>Ghi chú<input id="asset-note" maxlength="100" placeholder="Không bắt buộc"></label><button>Lưu</button> <button type="button" id="cancel">Hủy</button> <button type="button" id="remove">Xóa</button></form></dialog><script>
 const $=id=>document.getElementById(id), groups=['Tiền mặt','Tiết kiệm','Đầu tư','Khác','Nợ'], colors=['#b67b38','#d9a83d','#922b32','#79513b','#4c3330'];let data=[],hidden=false,idx=-1,sha=null,busy=false,timer;const fmt=n=>hidden?'••••••':n.toLocaleString('vi-VN')+' ₫';
 const api = 'https://money-save-api.keniz1991.workers.dev/wallet';
 async function requestWallet(body) {
@@ -248,7 +284,7 @@ function renderAccounts() {
     name.className = 'asset-name';
     name.textContent = asset.name;
     const category = document.createElement('small');
-    category.textContent = asset.goal ? 'Quỹ mục tiêu' : asset.cat;
+    category.textContent = asset.goal ? 'Quỹ mục tiêu' : positionFor(asset) ? asset.cat + ' · Ghi sổ' : asset.cat;
     name.append(category);
     const amount = document.createElement('strong');
     amount.className = 'money';
@@ -258,6 +294,7 @@ function renderAccounts() {
     button.setAttribute('aria-label', 'Sửa ' + asset.name);
     button.onclick = () => asset.goal ? openGoal(index) : edit(index);
     row.append(assetIcon(asset), name, amount, button);
+    showAssetDetails(row, asset);
     rows.append(row);
   });
 }
@@ -383,11 +420,7 @@ function depositTerm(today, due) {
   const start = new Date(today);
   const cutoff = Date.parse(due) - 7 * 86400000;
   for (const months of [12, 6, 3, 2, 1]) {
-    const maturity = new Date(start);
-    maturity.setUTCMonth(start.getUTCMonth() + months, 1);
-    const end = new Date(maturity);
-    end.setUTCMonth(end.getUTCMonth() + 1, 0);
-    maturity.setUTCDate(Math.min(start.getUTCDate(), end.getUTCDate()));
+    const maturity = addMonths(start, months);
     if (maturity.getTime() <= cutoff) return {months, maturity};
   }
   return null;
@@ -402,7 +435,11 @@ function planFor(asset, today = todayInVietnam()) {
     ['Tiền mặt','Tiết kiệm'].includes(row.cat) &&
     !/euro|usd|eur\b|ngoại tệ|vàng|\$|€/i.test(row.name));
   const cash = sources.filter(row => row.cat === 'Tiền mặt');
-  const deposits = sources.filter(row => row.cat === 'Tiết kiệm');
+  const deposits = sources.filter(row => {
+    if (row.cat !== 'Tiết kiệm') return false;
+    const deposit = row.deposit;
+    return !deposit?.opened || !deposit.months || addMonths(deposit.opened, deposit.months).getTime() <= Date.parse(due);
+  });
   let cashLeft = Math.max(0, cash.reduce((sum,row) => sum + row.amount, 0) - reserve);
   let missing = gap;
   const suggestions = [];
@@ -486,6 +523,13 @@ function renderPlans() {
         : plan.days === 0 ? 'Đến hạn hôm nay' : 'Đã quá hạn · Có thể sửa ngày cần tiền';
     }
     element(card, 'p', pace, 'pace');
+    if (asset.deposit) {
+      element(card, 'small', depositText(asset));
+      const {opened, months} = asset.deposit;
+      if (opened && months && addMonths(opened, months).getTime() > Date.parse(due)) {
+        element(card, 'p', 'Khoản gửi đáo hạn sau ngày cần tiền. Hãy kiểm tra lại kỳ hạn.', 'money');
+      }
+    }
     const details = element(card, 'details', '');
     details.dataset.goal = asset.name;
     details.open = opened.has(asset.name);
@@ -512,6 +556,9 @@ function openGoal(index) {
   $('goal-month').value = goal?.due.slice(0,7) || '';
   $('goal-day').value = goal ? Number(goal.due.slice(-2)) : 1;
   $('reserve').value = goal?.reserve || 0;
+  $('goal-apr').value = asset?.deposit?.apr ?? '';
+  $('goal-opened').value = asset?.deposit?.opened || '';
+  $('goal-months').value = asset?.deposit?.months || '';
   $('delete-goal').hidden = !goal;
   $('goal-editor').showModal();
 }
@@ -537,6 +584,9 @@ $('goal-form').onsubmit = async event => {
   const rows = data.slice();
   const previous = rows[goalIndex];
   const asset = {...previous, name, cat:'Tiết kiệm', amount:previous?.amount || 0, goal:{target, due, reserve}};
+  const deposit = readDeposit('goal-');
+  if (deposit.apr != null || deposit.months || deposit.opened) asset.deposit = deposit;
+  else delete asset.deposit;
   if (previous) rows[goalIndex] = asset;
   else rows.push(asset);
   await synchronize(withEntry(rows, {name, cat:asset.cat, title:previous ? 'Sửa mục tiêu' : 'Tạo mục tiêu', note:'Kế hoạch tiết kiệm', delta:0}));
@@ -716,6 +766,7 @@ function scheduleLock() {
 }
 
 function showWallet() {
+  refreshQuotes();
   loginRevision++;
   showSavedLogin(null);
   $('pass').value = '';
@@ -742,6 +793,8 @@ function lock() {
   $('transaction').close();
   $('record').reset();
   $('source-account').replaceChildren();
+  $('edit').reset();
+  $('interest').textContent = $('valuation').textContent = '';
   $('asset-note').value = '';
   sha = null;
 
@@ -848,16 +901,210 @@ restoreSession().then(() => {
 }).finally(() => {
   unlocking = authButton.disabled = false;
 });
-function edit(i){if(busy || !checkSession())return;idx=i;$('asset-note').value='';let r=data[i]||{name:'',cat:groups[0],amount:''};$('name').value=r.name;$('cat').value=r.cat;$('amount').value=r.amount;$('remove').hidden=i<0;$('editor').showModal()}$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edit').onsubmit=async e=>{e.preventDefault();let r={name:$('name').value.trim(),cat:$('cat').value,amount:Number($('amount').value)};if(!r.name||!Number.isSafeInteger(r.amount)||r.amount<0)return;
+
+let quotes = {};
+let quoteStatus = 'Chưa có báo giá';
+let lastQuoteRequest = 0;
+
+async function fetchMarket(url) {
+  const response = await fetch(url, {referrerPolicy:'no-referrer', signal:AbortSignal.timeout(15000)});
+  if (!response.ok) throw Error();
+  return response.json();
+}
+
+async function refreshQuotes() {
+  if (!sessionKey || Date.now() - lastQuoteRequest < 300000) return;
+  lastQuoteRequest = Date.now();
+  const [gold, fx] = await Promise.allSettled([
+    fetchMarket('https://money-save-api.keniz1991.workers.dev/ring-price'),
+    fetchMarket('https://api.frankfurter.dev/v2/rates?base=USD&quotes=VND,EUR')
+  ]);
+  const next = {};
+  if (gold.status === 'fulfilled' && gold.value?.rate > 0 && Number.isFinite(gold.value.at)) {
+    next.gold = gold.value;
+  }
+  if (fx.status === 'fulfilled' && Array.isArray(fx.value)) {
+    const byCode = code => fx.value.find(r => r.base === 'USD' && r.quote === code &&
+      Number.isFinite(r.rate) && r.rate > 0 && Number.isFinite(Date.parse(r.date)));
+    const vnd = byCode('VND');
+    const eur = byCode('EUR');
+    if (vnd) next.USD = {rate:vnd.rate, date:vnd.date};
+    if (vnd && eur) next.EUR = {rate:vnd.rate / eur.rate, date:eur.date < vnd.date ? eur.date : vnd.date};
+  }
+  quoteStatus = 'Chưa tải được giá';
+  quotes = next;
+  if (sessionKey) {
+    renderAccounts();
+    if ($('editor').open) updateEstimate();
+  }
+}
+
+function addMonths(start, months) {
+  const result = new Date(start);
+  const day = result.getUTCDate();
+  result.setUTCMonth(result.getUTCMonth() + months, 1);
+  const end = new Date(result);
+  end.setUTCMonth(end.getUTCMonth() + 1, 0);
+  result.setUTCDate(Math.min(day, end.getUTCDate()));
+  return result;
+}
+
+function depositText(asset) {
+  const {apr, opened, months} = asset.deposit;
+  const parts = [];
+  if (apr != null) parts.push(apr.toLocaleString('vi-VN') + '%/năm');
+  if (months) parts.push(months + ' tháng');
+  if (opened) parts.push('Gửi ' + dateLabel.format(Date.parse(opened)));
+  if (opened && months) {
+    if (!Number.isInteger(months) || months > 600 || months < 1) return 'Kiểm tra kỳ hạn';
+    const maturity = addMonths(opened, months);
+    const days = (maturity.getTime() - Date.parse(opened)) / 86400000;
+    parts.push('Đáo hạn ' + dateLabel.format(maturity));
+    if (apr != null) parts.push('Lãi dự tính ' + fmt(Math.round(asset.amount * apr * days / 36500)));
+  }
+  return parts.join(' · ');
+}
+
+function inferredPosition(name) {
+  const match = name.match(/(\d+(?:[.,]\d+)?)\s*(chỉ|EUR|USD)\b/iu) ||
+    name.match(/(\d+(?:[.,]\d+)?)\s*(chỉ)/iu);
+  if (!match) return null;
+  const unit = match[2].toUpperCase();
+  const mode = unit === 'CHỈ' ? 'gold' : unit;
+  return {quantity:Number(match[1].replace(',','.')), unit:mode === 'gold' ? 'chỉ' : mode, mode};
+}
+
+function positionFor(asset) {
+  if (asset.cat !== 'Đầu tư' && asset.cat !== 'Tiền mặt') return null;
+  return asset.position || inferredPosition(asset.name) ||
+    (asset.cat === 'Đầu tư' ? {mode:'manual', quantity:1, unit:'khoản'} : null);
+}
+
+function valuationFor(position) {
+  const quote = position.mode === 'manual' ? position : quotes[position.mode];
+  if (quote?.rate == null) return null;
+  const value = Math.round(quote.rate * position.quantity);
+  if (!Number.isSafeInteger(value)) return null;
+  const date = quote.date ? dateLabel.format(Date.parse(quote.date)) : '';
+  const source = position.mode === 'gold' ? 'Nhẫn BTMC 999.9 (24K) · Bán ra · ' + quote.source + ' ' + quote.time : position.mode === 'manual' ? 'Giá nhập' : 'Frankfurter';
+  return {value, price:'(' + fmt(Math.round(quote.rate)) + '/' + position.unit + ')', source:source + ' · ' + date};
+}
+
+function showAssetDetails(row, asset) {
+  if (asset.cat === 'Tiết kiệm' && asset.deposit) {
+    element(row, 'small', depositText(asset), 'asset-extra');
+  }
+  const position = positionFor(asset);
+  if (!position) return;
+  const summary = element(row, 'div', '', 'asset-extra asset-prices');
+  const cost = element(summary, 'div', '');
+  element(cost, 'small', 'Tiền gốc');
+  element(cost, 'strong', position.principal == null ? 'Chưa nhập' : fmt(position.principal));
+  const current = element(summary, 'div', '');
+  element(current, 'small', 'Giá trị hiện tại');
+  const estimate = valuationFor(position);
+  if (estimate) {
+    element(current, 'strong', fmt(estimate.value), 'money');
+    element(current, 'small', estimate.price);
+    element(current, 'small', estimate.source);
+  } else {
+    element(current, 'small', position.mode === 'manual' ? 'Nhập giá trong Sửa' : quoteStatus);
+  }
+}
+
+function readPosition() {
+  const mode = $('pricing').value;
+  const rate = mode === 'manual' && $('unit-price').value ? Number($('unit-price').value) : null;
+  const old = data[idx]?.position;
+  const date = old?.mode === mode && old?.rate === rate && old?.date ? old.date : todayInVietnam();
+  return {mode, rate, date, quantity:Number($('quantity').value), unit:$('unit').value.trim(),
+    principal:$('principal').value ? Number($('principal').value) : null};
+}
+
+function readDeposit(prefix = '') {
+  const apr = $(prefix + 'apr').value;
+  return {apr:apr ? Number(apr) : null, opened:$(prefix + 'opened').value,
+    months:Number($(prefix + 'months').value) || null};
+}
+
+function updateEstimate() {
+  if (!$('deposit-fields').hidden) {
+    $('interest').textContent = depositText({deposit:readDeposit(), amount:Number($('amount').value)}) +
+      ' · Lãi đơn ước tính theo số ngày thực tế/365, với số dư cố định.';
+  }
+  if (!$('price-fields').hidden) {
+    const automatic = $('pricing').value !== 'manual';
+    $('quote-box').hidden = $('unit-price').disabled = automatic;
+    $('unit').readOnly = automatic;
+    if (automatic) $('unit').value = $('pricing').value === 'gold' ? 'chỉ' : $('pricing').value;
+    const estimate = valuationFor(readPosition());
+    $('valuation').textContent = (estimate ? fmt(estimate.value) + ' ' + estimate.price + ' · ' + estimate.source :
+      automatic ? quoteStatus : 'Nhập giá theo đơn vị đã chọn.') + ' Tổng tài sản dùng số tiền ghi sổ.';
+  }
+}
+
+function updateFields() {
+  const asset = {name:$('name').value, cat:$('cat').value};
+  const savings = asset.cat === 'Tiết kiệm';
+  const position = positionFor(asset);
+  const investing = !!position;
+  $('deposit-fields').hidden = $('deposit-fields').disabled = !savings;
+  $('price-fields').hidden = $('price-fields').disabled = !investing;
+  $('amount-label').textContent = investing ? 'Giá trị ghi sổ (₫)' : savings ? 'Tiền gửi (₫)' : 'Số tiền VNĐ';
+  if (investing && !$('quantity').value) {
+    $('quantity').value = position.quantity;
+    $('unit').value = position.unit;
+    $('pricing').value = position.mode;
+  }
+  updateEstimate();
+}
+
+function edit(i) {
+  if (busy || !checkSession()) return;
+  idx = i;
+  const asset = data[i] || {name:'', cat:groups[0], amount:''};
+  const position = positionFor(asset);
+  $('edit').reset();
+  $('name').value = asset.name;
+  $('cat').value = asset.cat;
+  $('amount').value = asset.amount;
+  $('apr').value = asset.deposit?.apr ?? '';
+  $('opened').value = asset.deposit?.opened || '';
+  $('months').value = asset.deposit?.months || '';
+  $('principal').value = position?.principal ?? '';
+  $('pricing').value = position?.mode || 'manual';
+  $('quantity').value = position?.quantity ?? '';
+  $('unit').value = position?.unit || '';
+  $('unit-price').value = position?.rate ?? '';
+  $('remove').hidden = i < 0;
+  updateFields();
+  $('editor').showModal();
+}
+$('cat').onchange = updateFields;
+$('name').onchange = updateFields;
+$('edit').oninput = updateEstimate;
+$('pricing').onchange = updateEstimate;
+$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edit').onsubmit=async e=>{e.preventDefault();let r={name:$('name').value.trim(),cat:$('cat').value,amount:Number($('amount').value)};if(!r.name||!Number.isSafeInteger(r.amount)||r.amount<0)return;
+  if (!$('deposit-fields').hidden) {
+    const deposit = readDeposit();
+    if (deposit.apr != null || deposit.months || deposit.opened) r.deposit = deposit;
+  }
+  if (!$('price-fields').hidden) {
+    r.position = readPosition();
+    if (!(r.position.quantity > 0) || !r.position.unit) return alert('Nhập số lượng và đơn vị.');
+    if (r.position.rate != null && !valuationFor(r.position)) return alert('Kiểm tra đơn giá và số lượng.');
+  }
   const rows = data.slice();
   if (idx < 0) rows.push(r);
   else {
     const previous = data[idx];
-    if (previous.amount === r.amount && previous.name === r.name && previous.cat === r.cat) {
+    const {position, deposit, ...other} = previous;
+    const updated = {...other, ...r};
+    if (JSON.stringify(previous) === JSON.stringify(updated)) {
       $('editor').close();
       return;
     }
-    rows[idx] = {...previous, ...r};
+    rows[idx] = updated;
   }
   await synchronize(changeRows(rows, data[idx], r));
 };
@@ -906,10 +1153,10 @@ async function synchronize(rows) {
 }
 $('pull').onclick = () => synchronize();
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && sessionKey) synchronize();
+  if (!document.hidden && sessionKey) {refreshQuotes(); synchronize();}
 });
 setInterval(() => {
-  if (!document.hidden && sessionKey) synchronize();
+  if (!document.hidden && sessionKey) {refreshQuotes(); synchronize();}
 }, 90000);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></html>
