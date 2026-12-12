@@ -1,4 +1,185 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#821d27"><link rel="manifest" href="manifest.json"><title>Money Save</title><style>
-*{box-sizing:border-box}body{margin:0;background:#fff8ed;color:#51382b;font:16px -apple-system,BlinkMacSystemFont,sans-serif}header{background:#821d27;color:#ffe1a0;padding:calc(env(safe-area-inset-top) + 20px) 20px 20px;font-size:25px;font-weight:800}main{max-width:650px;margin:auto;padding:16px 16px 110px}section{background:#fff;border:1px solid #ead9bf;border-radius:20px;padding:18px;margin-bottom:14px}h2,h3{margin:0 0 12px}input,select,button{font:inherit;min-height:46px;border-radius:12px;padding:10px;border:1px solid #dbc9ae}input,select{width:100%;margin:6px 0;background:white}button{background:#821d27;color:white;border:0;cursor:pointer}small{color:#806a55}strong.money{color:#ad202d;white-space:nowrap}#total{font-size:clamp(24px,7vw,38px)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #eee1d2}.row button{background:#f8eddb;color:#821d27}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{background:#fbf0dd;border-radius:12px;padding:12px}.grid strong{display:block;margin-top:6px;font-size:14px}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ead9bf;display:flex;justify-content:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom));gap:4px}nav button{background:white;color:#821d27;font-size:12px;flex:1;max-width:130px}nav button:nth-child(3){background:#821d27;color:white;font-size:22px}#chart{width:145px;height:145px;border-radius:50%;margin:12px auto;display:grid;place-items:center}#chart:after{content:'Tài sản';background:white;border-radius:50%;width:96px;height:96px;display:grid;place-items:center} [hidden]{display:none!important}label{display:block}#status{overflow-wrap:anywhere}dialog{border:0;border-radius:18px;width:min(92%,480px);color:#51382b}dialog::backdrop{background:#321a1680}</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 1.0</small></header><main><section id="login"><h2>Đăng nhập</h2><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required minlength="12"></label><button> Mở ví tài sản </button></form><p><small>Lần đầu: chọn mật khẩu mới mạnh, giống nhau trên hai thiết bị. Dữ liệu được mã hóa bằng mật khẩu này. Cần token GitHub riêng để đồng bộ.</small></p></section><div id="app" hidden><section id="summary"><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="report"><h3>Phân bổ tài sản</h3><div id="chart"></div><div id="legend"></div></section><section id="accounts"><h3>Tài khoản & tài sản</h3><input id="search" placeholder="Tìm tài khoản"><div id="rows"></div></section><section id="settings" hidden><h3>Đồng bộ GitHub</h3><p>Kho riêng tư: money-save-data. Token chỉ giữ trong bộ nhớ phiên này.</p><input id="token" type="password" placeholder="GitHub fine-grained token" autocomplete="off"><button id="pull">Tải dữ liệu</button> <button id="push">Lưu lên GitHub</button><p id="status" role="status"></p><button id="lock">Khóa ứng dụng</button></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav><dialog id="editor"><form id="edit"><h3>Thông tin tài sản</h3><label>Tên<input id="name" required maxlength="100"></label><label>Nhóm<select id="cat"><option>Tiền mặt</option><option>Tiết kiệm</option><option>Đầu tư</option><option>Khác</option><option>Nợ</option></select></label><label>Số tiền VNĐ<input id="amount" type="number" min="0" max="1000000000000000" step="1" required></label><button>Lưu</button> <button type="button" id="cancel">Hủy</button> <button type="button" id="remove">Xóa</button></form></dialog><script>
-const $=id=>document.getElementById(id), groups=['Tiền mặt','Tiết kiệm','Đầu tư','Khác','Nợ'], colors=['#b67b38','#d9a83d','#922b32','#79513b','#4c3330'];let data=[],password='',hidden=false,idx=-1,sha=null,loaded=false,busy=false,timer;const fmt=n=>hidden?'••••••':n.toLocaleString('vi-VN')+' ₫',enc=new TextEncoder(),dec=new TextDecoder(),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));async function key(s){return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}async function seal(){let salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));return JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),cipher:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(salt),enc.encode(JSON.stringify(data))))})}async function open(s){let x=JSON.parse(s),a=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(x.iv)},await key(un(x.salt)),un(x.cipher))));if(!Array.isArray(a)||!a.every(r=>typeof r.name==='string'&&groups.includes(r.cat)&&Number.isSafeInteger(r.amount)&&r.amount>=0))throw Error('Dữ liệu không hợp lệ');return a}async function save(){localStorage.setItem('ms-v1',await seal());render()}function render(){let sums=groups.map(g=>data.filter(r=>r.cat===g).reduce((s,r)=>s+r.amount,0));$('total').textContent=fmt(sums.slice(0,4).reduce((a,b)=>a+b,0)-sums[4]);$('tiles').replaceChildren();$('legend').replaceChildren();groups.forEach((g,i)=>{let d=document.createElement('div');d.textContent=g;let s=document.createElement('strong');s.className='money';s.textContent=fmt(sums[i]);d.append(s);$('tiles').append(d);let l=document.createElement('p');l.textContent='● '+g+' · '+fmt(sums[i]);l.style.color=colors[i];$('legend').append(l)});let sum=sums.reduce((a,b)=>a+b,0),p=0;$('chart').style.background=sum?'conic-gradient('+sums.map((n,i)=>{let a=p;p+=n/sum*100;return colors[i]+' '+a+'% '+p+'%'}).join(',')+')':'#ead9bf';$('rows').replaceChildren();data.forEach((r,i)=>{if(!r.name.toLowerCase().includes($('search').value.toLowerCase()))return;let d=document.createElement('div');d.className='row';let t=document.createElement('div');t.textContent=r.name;let s=document.createElement('small');s.style.display='block';s.textContent=r.cat;t.append(s);let m=document.createElement('strong');m.className='money';m.textContent=fmt(r.amount);let b=document.createElement('button');b.textContent='Sửa';b.onclick=()=>edit(i);d.append(t,m,b);$('rows').append(d)})}function lock(){location.reload()}function reset(){clearTimeout(timer);if(password)timer=setTimeout(lock,300000)}document.addEventListener('pointerdown',reset);document.addEventListener('keydown',reset);$('auth').onsubmit=async e=>{e.preventDefault();if($('user').value!=='LinhLan')return alert('Sai tên đăng nhập');password=$('pass').value;try{let s=localStorage.getItem('ms-v1');if(s)data=await open(s);$('pass').value='';$('login').hidden=true;$('app').hidden=$('nav').hidden=false;render();reset()}catch{password='';alert('Sai mật khẩu hoặc dữ liệu lỗi')}};function edit(i){idx=i;let r=data[i]||{name:'',cat:groups[0],amount:''};$('name').value=r.name;$('cat').value=r.cat;$('amount').value=r.amount;$('remove').hidden=i<0;$('editor').showModal()}$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edit').onsubmit=async e=>{e.preventDefault();let r={name:$('name').value.trim(),cat:$('cat').value,amount:Number($('amount').value)};if(!r.name||!Number.isSafeInteger(r.amount)||r.amount<0)return;if(idx<0)data.push(r);else data[idx]=r;await save();$('editor').close()};$('remove').onclick=async()=>{if(confirm('Xóa tài sản này?')){data.splice(idx,1);await save();$('editor').close()}};$('eye').onclick=()=>{hidden=!hidden;render()};$('search').oninput=render;$('lock').onclick=lock;document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('settings').hidden=b.dataset.go!=='settings';$(b.dataset.go).scrollIntoView({behavior:'smooth'})});const url='https://api.github.com/repos/keniz1991/money-save-data/contents/assets.json';async function req(method,body){let t=$('token').value.trim();if(!t)throw Error('Nhập token GitHub');return fetch(url,{method,headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'})}async function sync(fn){if(busy)return;busy=true;try{await fn()}catch(e){$('status').textContent=e.message}finally{busy=false}}$('pull').onclick=()=>sync(async()=>{let r=await req('GET');if(r.status===404){let check=await fetch('https://api.github.com/repos/keniz1991/money-save-data',{headers:{Authorization:'Bearer '+$('token').value.trim()}});if(!check.ok)throw Error('Không truy cập được kho riêng tư');sha=null;loaded=true;$('status').textContent='Chưa có tệp dữ liệu. Có thể lưu lần đầu.';return}if(!r.ok)throw Error('GitHub: '+r.status);let j=await r.json(),a=await open(dec.decode(un(j.content.replace(/\s/g,''))));if(!confirm('Thay dữ liệu trên máy bằng bản GitHub?'))return;data=a;sha=j.sha;loaded=true;await save();$('status').textContent='Đã tải dữ liệu mới nhất'});$('push').onclick=()=>sync(async()=>{if(!loaded)throw Error('Tải dữ liệu trước khi lưu để tránh ghi đè');let r=await req('PUT',{message:'Update encrypted assets',content:b64(enc.encode(await seal())),...(sha?{sha}:{})});if(!r.ok){loaded=false;throw Error('Không lưu được ('+r.status+'). Kiểm tra token hoặc tải bản mới trước.')}sha=(await r.json()).content.sha;$('status').textContent='Đã lưu bản mã hóa lên GitHub'});if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+*{box-sizing:border-box}body{margin:0;background:#fff8ed;color:#51382b;font:16px -apple-system,BlinkMacSystemFont,sans-serif}header{background:#821d27;color:#ffe1a0;padding:calc(env(safe-area-inset-top) + 20px) 20px 20px;font-size:25px;font-weight:800}main{max-width:650px;margin:auto;padding:16px 16px 110px}section{background:#fff;border:1px solid #ead9bf;border-radius:20px;padding:18px;margin-bottom:14px}h2,h3{margin:0 0 12px}input,select,button{font:inherit;min-height:46px;border-radius:12px;padding:10px;border:1px solid #dbc9ae}input,select{width:100%;margin:6px 0;background:white}button{background:#821d27;color:white;border:0;cursor:pointer}small{color:#806a55}strong.money{color:#ad202d;white-space:nowrap}#total{font-size:clamp(24px,7vw,38px)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #eee1d2}.row button{background:#f8eddb;color:#821d27}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{background:#fbf0dd;border-radius:12px;padding:12px}.grid strong{display:block;margin-top:6px;font-size:14px}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ead9bf;display:flex;justify-content:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom));gap:4px}nav button{background:white;color:#821d27;font-size:12px;flex:1;max-width:130px}nav button:nth-child(3){background:#821d27;color:white;font-size:22px}#chart{width:145px;height:145px;border-radius:50%;margin:12px auto;display:grid;place-items:center}#chart:after{content:'Tài sản';background:white;border-radius:50%;width:96px;height:96px;display:grid;place-items:center} [hidden]{display:none!important}label{display:block}.remember{display:flex;align-items:center;gap:9px;width:fit-content;margin:4px 0 12px}.remember input{width:20px;height:20px;min-height:0;margin:0;accent-color:#821d27}#status{overflow-wrap:anywhere}dialog{border:0;border-radius:18px;width:min(92%,480px);color:#51382b}dialog::backdrop{background:#321a1680}</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 1.1</small></header><main><section id="login"><h2>Đăng nhập</h2><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required minlength="12"></label><label class="remember"><input id="remember" type="checkbox">Nhớ đăng nhập trong 5 phút</label><button> Mở ví tài sản </button></form><p><small>Lần đầu: chọn mật khẩu mới mạnh, giống nhau trên hai thiết bị. Dữ liệu được mã hóa bằng mật khẩu này. Cần token GitHub riêng để đồng bộ.</small></p></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="report"><h3>Phân bổ tài sản</h3><div id="chart"></div><div id="legend"></div></section><section id="accounts"><h3>Tài khoản & tài sản</h3><input id="search" placeholder="Tìm tài khoản"><div id="rows"></div></section><section id="settings" hidden><h3>Đồng bộ GitHub</h3><p>Kho riêng tư: money-save-data. Token chỉ giữ trong bộ nhớ phiên này.</p><input id="token" type="password" placeholder="GitHub fine-grained token" autocomplete="off"><button id="pull">Tải dữ liệu</button> <button id="push">Lưu lên GitHub</button><p id="status" role="status"></p><button id="lock">Khóa ứng dụng</button></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav><dialog id="editor"><form id="edit"><h3>Thông tin tài sản</h3><label>Tên<input id="name" required maxlength="100"></label><label>Nhóm<select id="cat"><option>Tiền mặt</option><option>Tiết kiệm</option><option>Đầu tư</option><option>Khác</option><option>Nợ</option></select></label><label>Số tiền VNĐ<input id="amount" type="number" min="0" max="1000000000000000" step="1" required></label><button>Lưu</button> <button type="button" id="cancel">Hủy</button> <button type="button" id="remove">Xóa</button></form></dialog><script>
+const $=id=>document.getElementById(id), groups=['Tiền mặt','Tiết kiệm','Đầu tư','Khác','Nợ'], colors=['#b67b38','#d9a83d','#922b32','#79513b','#4c3330'];let data=[],hidden=false,idx=-1,sha=null,loaded=false,busy=false,timer;const fmt=n=>hidden?'••••••':n.toLocaleString('vi-VN')+' ₫',enc=new TextEncoder(),dec=new TextDecoder(),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));async function key(s, activeKey){return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},activeKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}async function seal(activeKey = sessionKey){let salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));return JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),cipher:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(salt, activeKey),enc.encode(JSON.stringify(data))))})}async function open(s, activeKey = sessionKey){let x=JSON.parse(s),a=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(x.iv)},await key(un(x.salt), activeKey),un(x.cipher))));if(!Array.isArray(a)||!a.every(r=>typeof r.name==='string'&&groups.includes(r.cat)&&Number.isSafeInteger(r.amount)&&r.amount>=0))throw Error('Dữ liệu không hợp lệ');return a}async function save(){const activeKey=sessionKey, encrypted=await seal(activeKey);if(activeKey!==sessionKey)return;localStorage.setItem('ms-v1',encrypted);render()}function render(){let sums=groups.map(g=>data.filter(r=>r.cat===g).reduce((s,r)=>s+r.amount,0));$('total').textContent=fmt(sums.slice(0,4).reduce((a,b)=>a+b,0)-sums[4]);$('tiles').replaceChildren();$('legend').replaceChildren();groups.forEach((g,i)=>{let d=document.createElement('div');d.textContent=g;let s=document.createElement('strong');s.className='money';s.textContent=fmt(sums[i]);d.append(s);$('tiles').append(d);let l=document.createElement('p');l.textContent='● '+g+' · '+fmt(sums[i]);l.style.color=colors[i];$('legend').append(l)});let sum=sums.reduce((a,b)=>a+b,0),p=0;$('chart').style.background=sum?'conic-gradient('+sums.map((n,i)=>{let a=p;p+=n/sum*100;return colors[i]+' '+a+'% '+p+'%'}).join(',')+')':'#ead9bf';$('rows').replaceChildren();data.forEach((r,i)=>{if(!r.name.toLowerCase().includes($('search').value.toLowerCase()))return;let d=document.createElement('div');d.className='row';let t=document.createElement('div');t.textContent=r.name;let s=document.createElement('small');s.style.display='block';s.textContent=r.cat;t.append(s);let m=document.createElement('strong');m.className='money';m.textContent=fmt(r.amount);let b=document.createElement('button');b.textContent='Sửa';b.onclick=()=>edit(i);d.append(t,m,b);$('rows').append(d)})}
+const sessionDuration = 5 * 60 * 1000;
+const leaseStorageKey = 'money-save-unlock';
+const authButton = $('auth').querySelector('button');
+let sessionKey = null;
+let rememberedId = null;
+let expiresAt = 0;
+let unlocking = false;
+
+function makeSessionKey(password) {
+  return crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+}
+
+function readLease() {
+  const raw = localStorage.getItem(leaseStorageKey);
+  try {
+    const lease = JSON.parse(raw);
+    return typeof lease?.id === 'string' && Number.isFinite(lease.expiresAt) ? lease : null;
+  } catch {
+    return null;
+  }
+}
+
+async function sessionStore(mode, run) {
+  const db = await new Promise((resolve, reject) => {
+    const request = indexedDB.open('money-save-session', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('keys');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  try {
+    return await new Promise((resolve, reject) => {
+      const transaction = db.transaction('keys', mode);
+      const request = run(transaction.objectStore('keys'));
+      transaction.oncomplete = () => resolve(request.result);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+function forgetSession(id) {
+  if (readLease()?.id === id) localStorage.removeItem(leaseStorageKey);
+  sessionStore('readwrite', store => {
+    const request = store.get('current');
+    request.onsuccess = () => {
+      if (request.result?.id === id) store.delete('current');
+    };
+    return request;
+  }).catch(() => {});
+}
+
+function scheduleLock() {
+  clearTimeout(timer);
+  timer = setTimeout(checkSession, Math.max(0, expiresAt - Date.now()));
+}
+
+function showWallet() {
+  $('pass').value = '';
+  $('login').hidden = true;
+  $('app').hidden = $('nav').hidden = false;
+  render();
+  scheduleLock();
+}
+
+function lock() {
+  if (rememberedId) forgetSession(rememberedId);
+  clearTimeout(timer);
+  sessionKey = null;
+  rememberedId = null;
+  expiresAt = 0;
+  data = [];
+  sha = null;
+  loaded = false;
+  if ($('editor').open) $('editor').close();
+  for (const id of ['token', 'name', 'amount', 'search']) $(id).value = '';
+  $('status').textContent = $('session-warning').textContent = '';
+  $('settings').hidden = $('app').hidden = $('nav').hidden = true;
+  $('login').hidden = false;
+  render();
+}
+
+function checkSession() {
+  if (!sessionKey) return false;
+  if (rememberedId) {
+    const lease = readLease();
+    expiresAt = lease?.id === rememberedId ? lease.expiresAt : 0;
+  }
+  if (Date.now() >= expiresAt) {
+    lock();
+    return false;
+  }
+  scheduleLock();
+  return true;
+}
+
+function extendSession(event) {
+  if (!event.isTrusted || !checkSession()) return;
+  expiresAt = Date.now() + sessionDuration;
+  if (rememberedId) {
+    localStorage.setItem(leaseStorageKey, JSON.stringify({id: rememberedId, expiresAt}));
+  }
+  scheduleLock();
+}
+
+async function restoreSession() {
+  const lease = readLease();
+  try {
+    const record = await sessionStore('readonly', store => store.get('current'));
+    if (!record) return;
+    const currentLease = readLease();
+    if (currentLease?.id !== record.id || currentLease.expiresAt <= Date.now()) {
+      forgetSession(record.id);
+      return;
+    }
+    if (lease?.id !== record.id) return;
+    const stored = localStorage.getItem('ms-v1');
+    const restoredData = stored ? await open(stored, record.key) : [];
+    const confirmed = readLease();
+    if (confirmed?.id !== record.id || confirmed.expiresAt <= Date.now()) return;
+    data = restoredData;
+    sessionKey = record.key;
+    rememberedId = record.id;
+    expiresAt = confirmed.expiresAt;
+    $('remember').checked = true;
+    showWallet();
+  } catch {
+    if (lease) forgetSession(lease.id);
+  }
+}
+
+document.addEventListener('pointerdown', extendSession, true);
+document.addEventListener('keydown', extendSession, true);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) checkSession();
+});
+window.addEventListener('pageshow', checkSession);
+window.addEventListener('focus', checkSession);
+window.addEventListener('storage', event => {
+  if (event.key === leaseStorageKey || event.key === null) checkSession();
+});
+
+$('auth').onsubmit = async event => {
+  event.preventDefault();
+  if (unlocking) return;
+  if ($('user').value !== 'LinhLan') return alert('Sai tên đăng nhập');
+  unlocking = authButton.disabled = true;
+  try {
+    const activeKey = await makeSessionKey($('pass').value);
+    const stored = localStorage.getItem('ms-v1');
+    const unlockedData = stored ? await open(stored, activeKey) : [];
+    const previous = readLease();
+    if (previous) forgetSession(previous.id);
+    sessionKey = activeKey;
+    data = unlockedData;
+    expiresAt = Date.now() + sessionDuration;
+    if ($('remember').checked) {
+      const id = crypto.randomUUID();
+      try {
+        await sessionStore('readwrite', store => store.put({id, key: activeKey}, 'current'));
+        localStorage.setItem(leaseStorageKey, JSON.stringify({id, expiresAt}));
+        rememberedId = id;
+      } catch {
+        forgetSession(id);
+        $('session-warning').textContent = 'Trình duyệt không lưu được phiên. App sẽ yêu cầu mật khẩu khi mở lại.';
+      }
+    }
+    showWallet();
+  } catch {
+    alert('Sai mật khẩu hoặc dữ liệu lỗi');
+  } finally {
+    unlocking = authButton.disabled = false;
+  }
+};
+
+authButton.disabled = true;
+unlocking = true;
+restoreSession().finally(() => {
+  unlocking = authButton.disabled = false;
+});
+function edit(i){idx=i;let r=data[i]||{name:'',cat:groups[0],amount:''};$('name').value=r.name;$('cat').value=r.cat;$('amount').value=r.amount;$('remove').hidden=i<0;$('editor').showModal()}$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edit').onsubmit=async e=>{e.preventDefault();let r={name:$('name').value.trim(),cat:$('cat').value,amount:Number($('amount').value)};if(!r.name||!Number.isSafeInteger(r.amount)||r.amount<0)return;if(idx<0)data.push(r);else data[idx]=r;await save();$('editor').close()};$('remove').onclick=async()=>{if(confirm('Xóa tài sản này?')){data.splice(idx,1);await save();$('editor').close()}};$('eye').onclick=()=>{hidden=!hidden;render()};$('search').oninput=render;$('lock').onclick=lock;document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('settings').hidden=b.dataset.go!=='settings';$(b.dataset.go).scrollIntoView({behavior:'smooth'})});const url='https://api.github.com/repos/keniz1991/money-save-data/contents/assets.json';async function req(method,body){let t=$('token').value.trim();if(!t)throw Error('Nhập token GitHub');return fetch(url,{method,headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'})}async function sync(fn){if(busy||!checkSession())return;const activeKey=sessionKey;busy=true;try{await fn(activeKey)}catch(e){if(activeKey===sessionKey)$('status').textContent=e.message}finally{busy=false}}$('pull').onclick=()=>sync(async activeKey=>{let r=await req('GET');if(activeKey!==sessionKey)return;if(r.status===404){let check=await fetch('https://api.github.com/repos/keniz1991/money-save-data',{headers:{Authorization:'Bearer '+$('token').value.trim()}});if(activeKey!==sessionKey)return;if(!check.ok)throw Error('Không truy cập được kho riêng tư');sha=null;loaded=true;$('status').textContent='Chưa có tệp dữ liệu. Có thể lưu lần đầu.';return}if(!r.ok)throw Error('GitHub: '+r.status);let j=await r.json(),a=await open(dec.decode(un(j.content.replace(/\s/g,''))),activeKey);if(activeKey!==sessionKey||!checkSession())return;if(!confirm('Thay dữ liệu trên máy bằng bản GitHub?'))return;data=a;sha=j.sha;loaded=true;await save();$('status').textContent='Đã tải dữ liệu mới nhất'});$('push').onclick=()=>sync(async activeKey=>{if(!loaded)throw Error('Tải dữ liệu trước khi lưu để tránh ghi đè');const encrypted=await seal(activeKey);if(activeKey!==sessionKey||!checkSession())return;let r=await req('PUT',{message:'Update encrypted assets',content:b64(enc.encode(encrypted)),...(sha?{sha}:{})});if(activeKey!==sessionKey)return;if(!r.ok){loaded=false;throw Error('Không lưu được ('+r.status+'). Kiểm tra token hoặc tải bản mới trước.')}const result=await r.json();if(activeKey!==sessionKey)return;sha=result.content.sha;$('status').textContent='Đã lưu bản mã hóa lên GitHub'});if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></html>
