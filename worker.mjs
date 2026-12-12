@@ -49,12 +49,13 @@ export default {
     try {
       const ticket = await authenticate(env, body);
       if (!ticket) return reply(401);
+      /** @type {RequestInit} */
       const options = {headers:{
         Authorization:'Bearer ' + env.GITHUB_TOKEN,
         'User-Agent':'Money-Save-Worker',
         'Accept':'application/vnd.github+json',
         'Content-Type':'application/json'
-      }, redirect:'error', cache:'no-store'};
+      }, redirect:'manual', cache:'no-store'};
       const writing = body.action === 'save';
       if (writing) {
         if (!valid(body.rows) || !/^[a-f0-9]{40}$/.test(body.sha)) return reply(400);
@@ -66,7 +67,10 @@ export default {
       }
       const response = await fetch(file, options);
       if (response.status === 409 || response.status === 422) return reply(409);
-      if (!response.ok) return reply(502);
+      if (!response.ok) {
+        const code = [401, 403, 404].includes(response.status) ? 'repository_access' : 'repository_error';
+        return reply(502, {code});
+      }
       const result = await response.json();
       if (writing) return reply(200, {sha:result.content.sha, ticket});
       const bytes = Uint8Array.from(atob(result.content), c => c.charCodeAt(0));
