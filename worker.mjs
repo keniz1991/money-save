@@ -1,3 +1,28 @@
+async function getRingPrice() {
+  const feeds = [
+    'https://webgia.com/gia-vang/bao-tin-minh-chau/',
+    'https://giahomnay.vn/gia-vang/bao-tin-minh-chau'
+  ];
+  const results = await Promise.allSettled(feeds.map(async (url, index) => {
+    const response = await fetch(url, {signal:AbortSignal.timeout(7000)});
+    if (!response.ok) throw Error();
+    const text = (await response.text()).replace(/<script[\s\S]*?<\/script>/gi,' ')
+      .replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|\s+/g,' ').replace(/ +/g,' ');
+    if (!/Bảo Tín Minh Châu/i.test(text) || !/đồng *\/ *chỉ/i.test(text) || !/Mua vào Bán ra/i.test(text)) throw Error();
+    const stamp = text.match(/Cập nhật lúc:? (\d\d:\d\d)(?::\d\d)? (\d\d)\/(\d\d)\/(\d{4})/i);
+    const row = index === 0 ? text.match(/Nhẫn tròn trơn 999\.9 \(24k\) ([\d.]+) ([\d.]+)/i)
+      : text.match(/Nhẫn tròn trơn Bảo Tín Minh Châu 999\.9 Mua vào ([\d.]+) Bán ra ([\d.]+)/i);
+    if (!row || !stamp) throw Error();
+    const rate = Number(row[2].replaceAll('.',''));
+    const date = stamp[4] + '-' + stamp[3] + '-' + stamp[2];
+    const time = stamp[1];
+    const at = Date.parse(date + 'T' + time + ':00+07:00');
+    if (!(rate >= 1000000 && rate < 100000000 && at <= Date.now() + 300000 && at > Date.now() - 7*86400000)) throw Error();
+    return {rate, date, time, at, source:index === 0 ? 'Webgia' : 'Giá Hôm Nay'};
+  }));
+  return results.filter(r => r.status === 'fulfilled').map(r => r.value).sort((a,b) => b.at - a.at)[0] || null;
+}
+
 const origin = 'https://keniz1991.github.io';
 const file = 'https://api.github.com/repos/keniz1991/money-save-data/contents/assets.json';
 const utf8 = new TextEncoder();
@@ -39,6 +64,10 @@ async function authenticate(env, body) {
 
 export default {
   async fetch(request, env) {
+    if (request.method === 'GET' && new URL(request.url).pathname === '/ring-price') {
+      const price = await getRingPrice();
+      return new Response(JSON.stringify(price), {status:price ? 200 : 503, headers:{...headers, 'Cache-Control':'public, max-age=300'}});
+    }
     if (new URL(request.url).pathname !== '/wallet') return reply(404);
     if (request.headers.get('Origin') !== origin) return reply(403);
     if (request.method === 'OPTIONS') return new Response(null, {status:204, headers});
