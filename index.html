@@ -54,7 +54,55 @@
   #rows .money { grid-column:2; text-align:left; white-space:normal; overflow-wrap:anywhere }
   #rows button { grid-column:3; grid-row:1 / 3 }
 }
-</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 1.6</small></header><main><section id="login"><h2>Đăng nhập</h2><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember"><input id="remember" type="checkbox">Nhớ password</label><small style="display:block;margin-bottom:14px">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="report"><h3>Phân bổ tài sản</h3><div id="chart"></div><div id="legend"></div></section><section id="accounts"><h3>Tài khoản & tài sản</h3><input id="search" placeholder="Tìm tài khoản"><p id="empty-wallet" hidden>Ví đang trống.</p><div id="rows"></div></section><section id="settings" hidden><h3>Đồng bộ tự động</h3><button id="pull">Tải lại dữ liệu</button><p id="status" role="status"></p><button id="lock">Khóa ứng dụng</button></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav><dialog id="editor"><form id="edit"><h3>Thông tin tài sản</h3><label>Tên<input id="name" required maxlength="100"></label><label>Nhóm<select id="cat"><option>Tiền mặt</option><option>Tiết kiệm</option><option>Đầu tư</option><option>Khác</option><option>Nợ</option></select></label><label>Số tiền VNĐ<input id="amount" type="number" min="0" max="1000000000000000" step="1" required></label><button>Lưu</button> <button type="button" id="cancel">Hủy</button> <button type="button" id="remove">Xóa</button></form></dialog><script>
+
+.journal-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.journal-head h3{margin:0;font-size:18px}
+.journal-link{background:transparent;color:#8b2430;font-size:14px;font-weight:600;padding:6px 0}
+#history-toggle{display:block;margin:4px 0 0 auto}
+.entry{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 11px;align-items:center;padding:14px 0;border-bottom:1px solid #eee1d2}
+.entry .asset-icon{grid-row:1/4;width:100%;border-radius:50%}
+.entry strong{font-size:15px;overflow-wrap:anywhere}
+.entry .money{text-align:right;grid-column:3}
+.entry .gain{color:#128050}
+.entry .loss{color:#c02939}
+.entry .neutral{color:#806a55}
+.entry small{font-size:13px;overflow-wrap:anywhere}
+.entry .detail{grid-column:2/-1;font-style:italic}
+.entry .account{grid-column:3;text-align:right;max-width:215px}
+#journal-list>p{color:#806a55;text-align:center;font-size:14px;padding:14px 0}
+dialog{max-height:90dvh;overflow:auto}
+@media(max-width:540px){
+  #journal{padding:12px}
+  .entry{grid-template-columns:34px minmax(0,1fr) minmax(0,auto);column-gap:8px}
+  .entry .account{max-width:145px}
+  .entry strong{font-size:14px}
+  .entry small{font-size:12px}
+  .entry .money{white-space:normal;max-width:145px}
+  .journal-head h3{font-size:16px}
+}
+@media(max-width:370px){
+  .entry{grid-template-columns:32px minmax(0,1fr)}
+  .entry .money,.entry .account{grid-column:2;text-align:left;max-width:none}
+  .entry .asset-icon{grid-row:1/6}
+}
+</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 1.7</small></header><main><section id="login"><h2>Đăng nhập</h2><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember"><input id="remember" type="checkbox">Nhớ password</label><small style="display:block;margin-bottom:14px">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="journal">
+  <div class="journal-head">
+    <h3 id="journal-title">Ghi chép gần đây</h3>
+    <button class="journal-link" id="new-entry">＋ Ghi thu chi</button>
+  </div>
+  <div id="journal-list"></div>
+  <button class="journal-link" id="history-toggle" aria-expanded="false" hidden>Xem ghi chép ›</button>
+</section><section id="report"><h3>Phân bổ tài sản</h3><div id="chart"></div><div id="legend"></div></section><section id="accounts"><h3>Tài khoản & tài sản</h3><input id="search" placeholder="Tìm tài khoản"><p id="empty-wallet" hidden>Ví đang trống.</p><div id="rows"></div></section><section id="settings" hidden><h3>Đồng bộ tự động</h3><button id="pull">Tải lại dữ liệu</button><p id="status" role="status"></p><button id="lock">Khóa ứng dụng</button></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav><dialog id="transaction">
+  <form id="record">
+    <h3>Ghi thu chi</h3>
+    <label>Loại ghi chép<select id="direction"><option value="out">Chi tiền</option><option value="in">Thu tiền</option></select></label>
+    <label>Tài khoản<select id="source-account" required></select></label>
+    <label>Số tiền (VNĐ)<input id="value-vnd" type="number" inputmode="numeric" min="1" max="1000000000000000" step="1" required></label>
+    <label>Nội dung<input id="subject" maxlength="80" placeholder="Ví dụ: Mua sắm đồ đạc" required></label>
+    <label>Ghi chú<input id="memo" maxlength="100" placeholder="Không bắt buộc"></label>
+    <button>Lưu</button> <button type="button" id="cancel-entry">Hủy</button>
+  </form>
+</dialog><dialog id="editor"><form id="edit"><h3>Thông tin tài sản</h3><label>Tên<input id="name" required maxlength="100"></label><label>Nhóm<select id="cat"><option>Tiền mặt</option><option>Tiết kiệm</option><option>Đầu tư</option><option>Khác</option><option>Nợ</option></select></label><label>Số tiền VNĐ<input id="amount" type="number" min="0" max="1000000000000000" step="1" required></label><label>Ghi chú<input id="asset-note" maxlength="100" placeholder="Không bắt buộc"></label><button>Lưu</button> <button type="button" id="cancel">Hủy</button> <button type="button" id="remove">Xóa</button></form></dialog><script>
 const $=id=>document.getElementById(id), groups=['Tiền mặt','Tiết kiệm','Đầu tư','Khác','Nợ'], colors=['#b67b38','#d9a83d','#922b32','#79513b','#4c3330'];let data=[],hidden=false,idx=-1,sha=null,busy=false,timer;const fmt=n=>hidden?'••••••':n.toLocaleString('vi-VN')+' ₫';
 const api = 'https://money-save-api.keniz1991.workers.dev/wallet';
 async function requestWallet(body) {
@@ -166,10 +214,122 @@ function renderAccounts() {
   });
 }
 
+
+let entries = [];
+let expanded = false;
+const dateLabel = new Intl.DateTimeFormat('vi-VN', {
+  day:'2-digit', month:'2-digit', year:'numeric', timeZone:'Asia/Ho_Chi_Minh'
+});
+
+// Keep the existing array API. Move the journal with the first row on every save.
+function loadRows(rows) {
+  entries = [];
+  data = [];
+  for (const row of rows) {
+    const {journal, journalOnly, ...asset} = row;
+    if (Array.isArray(journal)) entries = journal;
+    if (!journalOnly) data.push(asset);
+  }
+}
+
+function withEntry(rows, entry) {
+  const journal = [{...entry, at:Date.now()}, ...entries].slice(0, 100);
+  const first = rows[0] || {name:'Ghi chép', cat:'Khác', amount:0, journalOnly:true};
+  return [{...first, journal}, ...rows.slice(1)];
+}
+
+function balance(asset) {
+  if (!asset) return 0;
+  return asset.cat === 'Nợ' ? -asset.amount : asset.amount;
+}
+
+function changeRows(rows, before, after) {
+  const asset = after || before;
+  const delta = balance(after) - balance(before);
+  let title = 'Điều chỉnh số dư';
+  if (!before) title = 'Thêm tài sản';
+  else if (!after) title = 'Xóa tài sản';
+  else if (!delta) title = 'Sửa thông tin';
+  const note = $('asset-note').value.trim() || (before && before.name !== asset.name ? 'Tên cũ: ' + before.name : asset.cat);
+  return withEntry(rows, {title, note, name:asset.name, cat:asset.cat, delta});
+}
+
+function renderJournal() {
+  const list = $('journal-list');
+  list.replaceChildren();
+  $('journal-title').textContent = expanded ? 'Lịch sử ghi chép' : 'Ghi chép gần đây';
+  const toggle = $('history-toggle');
+  toggle.hidden = entries.length <= 3;
+  toggle.textContent = expanded ? 'Thu gọn ↑' : 'Xem ghi chép ›';
+  toggle.setAttribute('aria-expanded', String(expanded));
+  if (!entries.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Chưa có ghi chép nào.';
+    list.append(empty);
+  }
+  for (const item of entries.slice(0, expanded ? 100 : 3)) {
+    const row = document.createElement('div');
+    row.className = 'entry';
+    const title = document.createElement('strong');
+    title.textContent = item.title;
+    const amount = document.createElement('strong');
+    amount.className = 'money ' + (item.delta > 0 ? 'gain' : item.delta < 0 ? 'loss' : 'neutral');
+    const sign = item.delta < 0 ? '−' : '+';
+    amount.textContent = hidden ? '••••••' : item.delta ? sign + fmt(Math.abs(item.delta)) : '—';
+    const detail = document.createElement('small');
+    detail.className = 'detail';
+    detail.textContent = item.note;
+    const date = document.createElement('small');
+    date.textContent = dateLabel.format(item.at);
+    const account = document.createElement('small');
+    account.className = 'account';
+    account.textContent = item.name;
+    row.append(assetIcon(item), title, amount, detail, date, account);
+    list.append(row);
+  }
+}
+
+$('history-toggle').onclick = () => {
+  expanded = !expanded;
+  renderJournal();
+  if (!expanded) $('journal').scrollIntoView();
+};
+
+$('new-entry').onclick = () => {
+  if (busy || !checkSession()) return;
+  $('record').reset();
+  const accounts = $('source-account');
+  accounts.replaceChildren();
+  data.forEach((asset, index) => {
+    if (asset.cat !== 'Nợ') accounts.add(new Option(asset.name, String(index)));
+  });
+  if (!accounts.length) return alert('Hãy thêm tài khoản tài sản trước khi ghi thu chi.');
+  $('transaction').showModal();
+};
+$('cancel-entry').onclick = () => $('transaction').close();
+$('record').onsubmit = async event => {
+  event.preventDefault();
+  if (busy || !checkSession()) return;
+  const index = Number($('source-account').value);
+  const asset = data[index];
+  const title = $('subject').value.trim();
+  const income = $('direction').value === 'in';
+  const delta = Number($('value-vnd').value) * (income ? 1 : -1);
+  if (!title || !asset || !Number.isSafeInteger(delta) || !delta) return alert('Kiểm tra nội dung và số tiền.');
+  const amount = asset.amount + delta;
+  if (amount < 0) return alert('Số dư tài khoản không đủ.');
+  if (amount > 1e15) return alert('Số dư vượt giới hạn.');
+  const rows = data.slice();
+  rows[index] = {...asset, amount};
+  const note = $('memo').value.trim() || (income ? 'Thu tiền' : 'Chi tiền');
+  await synchronize(withEntry(rows, {name:asset.name, cat:asset.cat, title, note, delta}));
+};
+
 function render(){
   $('empty-wallet').hidden = data.length > 0;
   let sums=groups.map(g=>data.filter(r=>r.cat===g).reduce((s,r)=>s+r.amount,0));$('total').textContent=fmt(sums.slice(0,4).reduce((a,b)=>a+b,0)-sums[4]);$('tiles').replaceChildren();$('legend').replaceChildren();groups.forEach((g,i)=>{let d=document.createElement('div');d.textContent=g;let s=document.createElement('strong');s.className='money';s.textContent=fmt(sums[i]);d.append(s);$('tiles').append(d);let l=document.createElement('p');l.textContent='● '+g+' · '+fmt(sums[i]);l.style.color=colors[i];$('legend').append(l)});let sum=sums.reduce((a,b)=>a+b,0),p=0;$('chart').style.background=sum?'conic-gradient('+sums.map((n,i)=>{let a=p;p+=n/sum*100;return colors[i]+' '+a+'% '+p+'%'}).join(',')+')':'#ead9bf';
   renderAccounts();
+  renderJournal();
 }
 const sessionDuration = 5 * 60 * 1000;
 const leaseStorageKey = 'money-save-cloud-unlock';
@@ -292,6 +452,12 @@ function lock() {
   rememberedId = null;
   expiresAt = 0;
   data = [];
+  entries = [];
+  expanded = false;
+  $('transaction').close();
+  $('record').reset();
+  $('source-account').replaceChildren();
+  $('asset-note').value = '';
   sha = null;
 
   if ($('editor').open) $('editor').close();
@@ -340,7 +506,7 @@ async function restoreSession() {
     const wallet = await requestWallet({action:'read', ...record.key});
     const confirmed = readLease();
     if (confirmed?.id !== record.id || confirmed.expiresAt <= Date.now()) return;
-    data = wallet.rows;
+    loadRows(wallet.rows);
     sha = wallet.sha;
     record.key.ticket = wallet.ticket;
     sessionKey = record.key;
@@ -379,7 +545,7 @@ $('auth').onsubmit = async event => {
     const previous = readLease();
     if (previous) forgetSession(previous.id);
     sessionKey = activeKey;
-    data = wallet.rows;
+    loadRows(wallet.rows);
     expiresAt = Date.now() + sessionDuration;
     await persistLogin(activeKey, remember);
     showWallet();
@@ -397,21 +563,28 @@ restoreSession().then(() => {
 }).finally(() => {
   unlocking = authButton.disabled = false;
 });
-function edit(i){if(busy || !checkSession())return;idx=i;let r=data[i]||{name:'',cat:groups[0],amount:''};$('name').value=r.name;$('cat').value=r.cat;$('amount').value=r.amount;$('remove').hidden=i<0;$('editor').showModal()}$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edit').onsubmit=async e=>{e.preventDefault();let r={name:$('name').value.trim(),cat:$('cat').value,amount:Number($('amount').value)};if(!r.name||!Number.isSafeInteger(r.amount)||r.amount<0)return;
+function edit(i){if(busy || !checkSession())return;idx=i;$('asset-note').value='';let r=data[i]||{name:'',cat:groups[0],amount:''};$('name').value=r.name;$('cat').value=r.cat;$('amount').value=r.amount;$('remove').hidden=i<0;$('editor').showModal()}$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edit').onsubmit=async e=>{e.preventDefault();let r={name:$('name').value.trim(),cat:$('cat').value,amount:Number($('amount').value)};if(!r.name||!Number.isSafeInteger(r.amount)||r.amount<0)return;
   const rows = data.slice();
   if (idx < 0) rows.push(r);
-  else rows[idx] = r;
-  await synchronize(rows);
+  else {
+    const previous = data[idx];
+    if (previous.amount === r.amount && previous.name === r.name && previous.cat === r.cat) {
+      $('editor').close();
+      return;
+    }
+    rows[idx] = {...previous, ...r};
+  }
+  await synchronize(changeRows(rows, data[idx], r));
 };
 $('remove').onclick = () => {
-  if (idx >= 0 && confirm('Xóa tài sản này?')) synchronize(data.filter((_, i) => i !== idx));
+  if (idx >= 0 && confirm('Xóa tài sản này?')) synchronize(changeRows(data.filter((_, i) => i !== idx), data[idx], null));
 };
 $('eye').onclick=()=>{hidden=!hidden;render()};$('search').oninput=render;$('lock').onclick=lock;document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('settings').hidden=b.dataset.go!=='settings';$(b.dataset.go).scrollIntoView({behavior:'smooth'})});
 async function synchronize(rows) {
-  if (busy || !checkSession() || (!rows && $('editor').open)) return;
+  if (busy || !checkSession() || (!rows && ($('editor').open || $('transaction').open))) return;
   busy = true;
   const key = sessionKey;
-  const editor = $('editor');
+  const editor = $('transaction').open ? $('transaction') : $('editor');
   const controls = editor.querySelectorAll('button, input, select');
   controls.forEach(control => control.disabled = true);
   try {
@@ -419,7 +592,7 @@ async function synchronize(rows) {
       ? {action:'save', ...key, rows, sha}
       : {action:'read', ...key});
     if (key !== sessionKey || !checkSession()) return;
-    data = rows || wallet.rows;
+    loadRows(rows || wallet.rows);
     sha = wallet.sha;
     key.ticket = wallet.ticket;
     if (rows) editor.close();
