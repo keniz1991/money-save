@@ -222,13 +222,11 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:sp
 #refresh-message{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:94%;background:#fff9ef;border:1px solid #ead9bf;color:#821d27;font-size:14px;font-weight:600;text-align:center;box-shadow:0 3px 16px #321a1625;border-radius:22px;padding:11px 18px;z-index:100;pointer-events:none}
 #refresh-message:empty{display:none}
 @media(max-width:390px){header{padding-inline:12px;font-size:21px}header small{font-size:11px!important}#refresh-app{font-size:13px;padding:7px}}
-#rows .split-books{font-size:14px;line-height:1.5;padding:10px 12px;border-radius:12px;background:#fcf6eb}
-#rows .split-books summary{color:#821d27;font-weight:600;cursor:pointer}
-#rows .split-books label,#rows .split-books small{display:block;margin-top:8px}
-#rows .split-books input{font-size:16px}
-#rows .split-books button{padding:8px 12px;margin-top:8px}
-#rows .split-books button:disabled{opacity:.55}
-</style><header><div>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 3.0</small></div>
+#rows .book-info{grid-column:1/-1;color:#806a55;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#rows .book-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+#rows .book-actions button{font-size:14px}
+#book-info-form{padding:10px 12px;background:#faf5eb;line-height:1.5;border-radius:12px;margin-bottom:12px}
+</style><header><div>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 3.1</small></div>
 <button type="button" id="refresh-app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M20 15a8.5 8.5 0 0 1-14 3l-3-4"/></svg>Cập nhật app</button>
 </header><div id="refresh-message" role="status"></div><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="notices">
   <div class="journal-head"><h3>Thông báo</h3><button id="refresh-prices" class="journal-link">↻ Cập nhật giá</button></div>
@@ -321,7 +319,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:sp
     <label>Ghi chú<input id="memo" maxlength="100" placeholder="Không bắt buộc"></label>
     <button>Lưu</button> <button type="button" id="cancel-entry">Hủy</button>
   </form>
-</dialog><dialog id="editor"><form id="edit"><h3>Thông tin tài sản</h3>
+</dialog><dialog id="editor"><form id="edit"><h3 id="asset-heading">Thông tin tài sản</h3><div id="book-info-form" hidden></div>
 <div id="scan-panel" hidden>
   <input id="scan-file" type="file" accept="image/*" hidden>
   <button id="scan-choose" type="button"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>Chụp hoặc chọn ảnh để điền</button>
@@ -338,6 +336,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:sp
 <small id="group-help"></small>
 <label><span id="amount-label">Số tiền VNĐ</span><input id="amount" type="number" min="0" max="1000000000000000" step="1" required></label><fieldset id="deposit-fields" hidden>
   <legend>Thông tin gửi tiết kiệm</legend>
+  <label>Hình thức gửi<select id="book-channel"><option value="">Chưa xác định</option><option>Online</option><option>Tại quầy</option></select></label>
   <label>Lãi suất (%/năm)<input id="apr" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="Ví dụ 5.5"></label>
   <label>Ngày gửi<input id="opened" type="date"></label>
   <label>Kỳ hạn (tháng)<input id="months" type="number" min="1" max="600" step="1" inputmode="numeric"></label>
@@ -445,7 +444,7 @@ function makeExpandable(row, asset, index) {
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'asset-toggle';
-  toggle.setAttribute('aria-label', 'Chi tiết ' + asset.name);
+  toggle.setAttribute('aria-label', 'Chi tiết ' + fullName(asset));
   const panel = row.querySelector('.asset-extra');
   panel.id = 'asset-details-' + index;
   toggle.setAttribute('aria-controls', panel.id);
@@ -474,14 +473,44 @@ function bankParts(asset) {
   return {group:bank+' '+match[2],bank,channel:match[3],number:match[4]};
 }
 function groupOf(asset) {
-  return (typeof asset.group==='string' && asset.group.trim()) || bankParts(asset)?.group || '';
+  return (typeof asset.group==='string' && asset.group.trim()) || bankParts(asset)?.group || (isBook(asset) ? asset.name.trim() : '');
 }
 function childName(asset) {
   const parts=bankParts(asset);
   if (!parts || !parts.channel || groupKey(parts.group)!==groupKey(groupOf(asset))) return asset.name;
   return parts.bank+' '+parts.channel+(parts.number?' '+parts.number:'');
 }
+function isBook(asset) { return asset.cat==='Tiết kiệm' && !asset.goal; }
+function bookChannel(asset) {
+  return asset.channel || (/\bonline\b/i.test(asset.name)?'Online':/tại quầy/i.test(asset.name)?'Tại quầy':'');
+}
+function numberBooks(rows) {
+  const registry=new Map();
+  for (const row of rows) {
+    if (!isBook(row)) continue;
+    const key=groupKey(groupOf(row)||row.name);
+    if (!registry.has(key)) registry.set(key,new Set());
+    const used=registry.get(key);
+    if (Number.isSafeInteger(row.bookNo) && row.bookNo>0 && !used.has(row.bookNo)) used.add(row.bookNo);
+    else delete row.bookNo;
+  }
+  for (const row of rows) {
+    if (!isBook(row) || row.bookNo) continue;
+    const used=registry.get(groupKey(groupOf(row)||row.name));
+    row.bookNo=Math.max(0,...used)+1;
+    used.add(row.bookNo);
+  }
+}
+function bookLabel(asset) {
+  const title=childName(asset);
+  const channel=bookChannel(asset);
+  const parts=['Sổ '+asset.bookNo];
+  if (groupKey(title)!==groupKey(groupOf(asset))) parts.push(title);
+  if (channel && (parts.length===1 || !groupKey(title).includes(groupKey(channel)))) parts.push(channel);
+  return parts.join(' · ');
+}
 function fullName(asset) {
+  if (isBook(asset) && asset.bookNo && groupOf(asset)) return groupOf(asset)+' · '+bookLabel(asset);
   const group=groupOf(asset);
   if (!group || groupKey(asset.name).includes(groupKey(group))) return asset.name;
   return group+' · '+asset.name;
@@ -555,73 +584,45 @@ function renderAccountRow(rows,asset,index) {
     row.className = 'row';
     const name = document.createElement('div');
     name.className = 'asset-name';
-    name.textContent = childName(asset);
+    const book=isBook(asset) && groupOf(asset);
+    name.textContent = book ? bookLabel(asset) : childName(asset);
     const category = document.createElement('small');
     category.textContent = asset.goal ? 'Quỹ mục tiêu' : asset.cat;
-    if (groupOf(asset) && asset.cat==='Tiết kiệm' && asset.deposit) {
-      const d=depositEstimate(asset);
-      if (d.due) category.textContent+=' · Đáo hạn '+d.due;
-    }
+    if (book) category.textContent=asset.deposit ? 'Chi tiết sổ' : 'Chưa nhập kỳ hạn';
     name.append(category);
     const amount = document.createElement('strong');
     amount.className = 'money';
     amount.textContent = fmt(asset.amount);
     const button = document.createElement('button');
     button.textContent = 'Sửa';
-    button.setAttribute('aria-label', 'Sửa ' + asset.name);
+    button.setAttribute('aria-label', 'Sửa ' + fullName(asset));
     button.onclick = () => asset.goal ? openGoal(index) : edit(index);
-    row.append(assetIcon(asset), name, amount, button);
+    row.append(assetIcon(book?{...asset,name:groupOf(asset)+' '+asset.name}:asset), name, amount, button);
     button.className = 'edit-asset';
+    if (book && asset.deposit) {
+      const d=depositEstimate(asset);
+      const info=[d.start && 'Gửi '+d.start,d.rate,d.term,d.due && 'Đáo hạn '+d.due].filter(Boolean);
+      if (info.length) element(row,'div',info.join(' · '),'book-info');
+    }
     showAssetDetails(row, asset);
     if (asset.cat === 'Tiết kiệm' || positionFor(asset)) makeExpandable(row, asset, index);
     rows.append(row);
 }
-function splitBooks(asset,parts,online) {
-  if (!Number.isSafeInteger(online) || online<=0 || online>=asset.amount) return null;
-  return [
-    {...asset,name:parts.bank+' tại quầy',amount:asset.amount-online,group:parts.group},
-    {name:parts.bank+' Online',cat:'Tiết kiệm',amount:online,group:parts.group}
-  ];
-}
-function offerSplit(parent,asset,index,parts,drafts) {
-  const box=element(parent,'details','','split-books');
-  element(box,'summary','Tách số dư thành 2 sổ');
-  const label=element(box,'label',parts.bank+' Online (₫)');
-  const input=element(label,'input','');
-  input.type='number';
-  input.inputMode='numeric';
-  input.min='1';
-  input.max=String(asset.amount-1);
-  input.step='1';
-  const rest=element(box,'small',parts.bank+' tại quầy · Phần còn lại');
-  const save=element(box,'button','Lưu 2 sổ','secondary');
-  save.type='button';
-  save.disabled=true;
-  input.oninput=()=>{
-    const pair=splitBooks(asset,parts,Number(input.value));
-    save.disabled=!pair;
-    rest.textContent=pair ? parts.bank+' tại quầy · '+fmt(pair[0].amount) : 'Nhập số tiền Online lớn hơn 0 và nhỏ hơn tổng số dư.';
-  };
-  box.dataset.source=JSON.stringify([asset.name,asset.amount]);
-  if (drafts.has(box.dataset.source)) {
-    box.open=true;
-    input.value=drafts.get(box.dataset.source);
-    input.oninput();
-  }
-  save.onclick=async()=>{
-    if (busy || !checkSession() || data[index]!==asset) return;
-    const pair=splitBooks(asset,parts,Number(input.value));
-    if (!pair || !confirm('Tách '+asset.name+' thành hai sổ riêng và giữ nguyên tổng số dư?')) return;
-    const next=data.slice();
-    next.splice(index,1,...pair);
-    await synchronize(withEntry(next,{name:parts.group,cat:asset.cat,title:'Tách sổ tiết kiệm',note:'Tại quầy và Online',delta:0}));
-  };
+let splitIndex=-1;
+function splitDeposit(rows,sourceIndex,book) {
+  const source=rows[sourceIndex];
+  if (!source || !isBook(source) || !isBook(book) || book.amount<=0 ||
+      book.amount>=source.amount || groupKey(groupOf(source))!==groupKey(groupOf(book))) return null;
+  const next=rows.slice();
+  next[sourceIndex]={...source,amount:source.amount-book.amount};
+  next.push(book);
+  numberBooks(next);
+  return next;
 }
 function renderAccounts() {
   const rows=$('rows');
   const query=groupKey($('search').value);
   const opened=new Set(Array.from(rows.querySelectorAll('details.account-group[open]'),el=>el.dataset.group));
-  const drafts=new Map(Array.from(rows.querySelectorAll('.split-books[open]'),el=>[el.dataset.source,el.querySelector('input').value]));
   rows.replaceChildren();
   for (const bucket of accountBuckets(data)) {
     const match=bucket.items.some(({asset})=>groupKey(fullName(asset)+' '+childName(asset)).includes(query));
@@ -645,15 +646,17 @@ function renderAccounts() {
     const members=element(details,'div','','account-members');
     for (const {asset,index} of bucket.items) renderAccountRow(members,asset,index);
     if (savings) {
-      if (bucket.items.length===1) {
-        const {asset,index}=bucket.items[0], parts=bankParts(asset);
-        if (parts && !parts.channel && !asset.deposit && asset.amount>1 && groupKey(parts.group)===bucket.key)
-          offerSplit(members,asset,index,parts,drafts);
-      }
-      const add=element(members,'button','＋ Thêm sổ','journal-link');
+      const actions=element(members,'div','','book-actions');
+      const add=element(actions,'button','＋ Thêm sổ','journal-link');
       add.type='button';
       add.setAttribute('aria-label','Thêm sổ vào '+bucket.name);
       add.onclick=()=>edit(-1,bucket.name);
+      for (const {asset,index} of bucket.items) {
+        if (asset.deposit || asset.amount<=1) continue;
+        const split=element(actions,'button','Tách từ số dư sổ '+asset.bookNo,'journal-link');
+        split.type='button';
+        split.onclick=()=>edit(-1,bucket.name,index);
+      }
     }
   }
 }
@@ -673,6 +676,7 @@ function loadRows(rows) {
     if (Array.isArray(journal)) entries = journal;
     if (!journalOnly) data.push(asset);
   }
+  numberBooks(data);
 }
 
 function withEntry(rows, entry) {
@@ -1441,6 +1445,7 @@ function lock() {
   $('edit').reset();
   $('interest').textContent = $('valuation').textContent = '';
   $('asset-note').value = '';
+  $('book-info-form').textContent='';
   $('asset-group').replaceChildren();
   $('group-name').value='';
   sha = null;
@@ -1971,7 +1976,7 @@ function fillFromText(text) {
   }
   for (const [id,value] of Object.entries(result)) {
     const field=$(id);
-    if (field.value && !['cat','pricing'].includes(id)) continue;
+    if (field.disabled || (field.value && !['cat','pricing'].includes(id))) continue;
     field.value=String(value);
     scannedFields.set(id,field.value);
     filled.push(labels[id]);
@@ -2047,18 +2052,27 @@ $('scan-file').onchange=async()=>{
   } catch { fail(); }
 };
 
-function edit(i, presetGroup='') {
+function edit(i, presetGroup='',sourceIndex=-1) {
   if (busy || !checkSession()) return;
   resetScan();
   $('scan-panel').hidden = i >= 0;
   idx = i;
+  splitIndex=sourceIndex;
   const asset = data[i] || {name:'', cat:presetGroup?'Tiết kiệm':groups[0], amount:'',group:presetGroup};
   const position = positionFor(asset);
   $('edit').reset();
+  $('asset-heading').textContent=sourceIndex>=0?'Tách sổ từ số dư cũ':presetGroup?'Thêm sổ tiết kiệm':'Thông tin tài sản';
+  $('book-info-form').hidden=!presetGroup;
+  $('book-info-form').textContent=!presetGroup?'':sourceIndex>=0 ?
+    presetGroup+' · Tách từ sổ '+data[sourceIndex].bookNo+' ('+fmt(data[sourceIndex].amount)+'). Tổng tiền không đổi.':
+    presetGroup+' · Mỗi lần gửi tạo một sổ mới và tăng tổng tài sản.';
+  $('name').required=!presetGroup;
+  $('book-channel').value=bookChannel(asset);
   $('name').value = asset.name;
-  $('name').placeholder = presetGroup ? 'Ví dụ HDBank Online hoặc HDBank tại quầy' : 'Tên tài sản';
+  $('name').placeholder = presetGroup ? 'Để trống để đặt tên tự động' : 'Tên tài sản';
   $('cat').value = asset.cat;
   setupGroups(asset,i);
+  $('asset-group').disabled=$('cat').disabled=!!presetGroup;
   $('amount').value = asset.amount;
   $('apr').value = asset.deposit?.apr ?? '';
   $('opened').value = asset.deposit?.opened || '';
@@ -2076,8 +2090,9 @@ $('cat').onchange = updateFields;
 $('name').onchange = updateFields;
 $('edit').oninput = updateEstimate;
 $('pricing').onchange = updateEstimate;
-$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edit').onsubmit=async e=>{e.preventDefault();if(scanJob)return;let r={name:$('name').value.trim(),cat:$('cat').value,amount:Number($('amount').value)};if(!r.name||!Number.isSafeInteger(r.amount)||r.amount<0)return;
+$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edit').onsubmit=async e=>{e.preventDefault();if(scanJob)return;let r={name:$('name').value.trim() || (!$('book-info-form').hidden ? $('asset-group').selectedOptions[0].text : ''),cat:$('cat').value,amount:Number($('amount').value)};if(!r.name||!Number.isSafeInteger(r.amount)||r.amount<0)return;
   if (!$('deposit-fields').hidden) {
+    if ($('book-channel').value) r.channel=$('book-channel').value;
     const deposit = readDeposit();
     if (deposit.apr != null || deposit.months || deposit.opened) r.deposit = deposit;
   }
@@ -2088,10 +2103,19 @@ $('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edi
   }
   const rows = data.slice();
   if (!assignGroup(rows,r,idx)) return alert('Hãy nhập tên nhóm hoặc chọn lại nhóm.');
+  if (splitIndex>=0) {
+    const next=splitDeposit(rows,splitIndex,r);
+    if (!next) return alert('Số tiền tách phải lớn hơn 0 và nhỏ hơn số dư sổ cũ.');
+    if (!confirm('Sổ cũ còn '+fmt(next[splitIndex].amount)+'. Tạo sổ mới '+fmt(r.amount)+' và giữ nguyên tổng tiền?')) return;
+    await synchronize(withEntry(next,{name:fullName(r),cat:r.cat,title:'Tách sổ tiết kiệm',note:'Từ sổ '+data[splitIndex].bookNo,delta:0}));
+    return;
+  }
+  if (idx < 0 && isBook(r) && r.amount<=0) return alert('Nhập số tiền gửi lớn hơn 0.');
   if (idx < 0) rows.push(r);
   else {
     const previous = data[idx];
-    const {position, deposit, group, ...other} = previous;
+    const {position, deposit, group, channel, bookNo, ...other} = previous;
+    if (isBook(r) && bookNo && groupOf(previous)===groupOf(r)) r.bookNo=bookNo;
     const updated = {...other, ...r};
     if (JSON.stringify(previous) === JSON.stringify(updated)) {
       $('editor').close();
@@ -2099,7 +2123,8 @@ $('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edi
     }
     rows[idx] = updated;
   }
-  await synchronize(changeRows(rows, data[idx], r));
+  numberBooks(rows);
+  await synchronize(changeRows(rows, data[idx],idx<0?r:rows[idx]));
 };
 $('remove').onclick = () => {
   if (idx >= 0 && confirm('Xóa tài sản này?')) synchronize(changeRows(data.filter((_, i) => i !== idx), data[idx], null));
@@ -2111,7 +2136,7 @@ async function synchronize(rows) {
   busy = true;
   const key = sessionKey;
   const editor = activeDialog || $('editor');
-  const controls = editor.querySelectorAll('button, input, select');
+  const controls = editor.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled)');
   controls.forEach(control => control.disabled = true);
   try {
     const wallet = await requestWallet(rows
