@@ -226,7 +226,8 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:sp
 #rows .book-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
 #rows .book-actions button{font-size:14px}
 #book-info-form{padding:10px 12px;background:#faf5eb;line-height:1.5;border-radius:12px;margin-bottom:12px}
-</style><header><div>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 3.2</small></div>
+.lot-totals{display:block;background:#faf5eb;padding:10px;border-radius:12px;line-height:1.55}
+</style><header><div>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 3.3</small></div>
 <button type="button" id="refresh-app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M20 15a8.5 8.5 0 0 1-14 3l-3-4"/></svg>Cập nhật app</button>
 </header><div id="refresh-message" role="status"></div><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="notices">
   <div class="journal-head"><h3>Thông báo</h3><button id="refresh-prices" class="journal-link">↻ Cập nhật giá</button></div>
@@ -343,7 +344,10 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:sp
   <small id="interest" aria-live="polite"></small>
 </fieldset>
 <fieldset id="price-fields" hidden>
-  <legend>Định giá khoản đầu tư</legend>
+  <legend>Thông tin mua và định giá</legend>
+  <label>Ngày mua<input id="purchase-date" type="date"></label>
+  <label><span id="buy-label">Đơn giá mua (₫)</span><input id="buy-rate" type="number" min="0" step="any" inputmode="decimal"></label>
+  <small id="buy-hint"></small>
   <label>Tiền gốc đã bỏ ra (₫)<input id="principal" type="number" min="0" max="1000000000000000" inputmode="numeric" placeholder="Để trống nếu chưa rõ"></label>
   <label>Nguồn giá<select id="pricing"><option value="manual">Tự nhập giá</option><option value="gold">Nhẫn BTMC 999.9 (24K) · bán ra</option><option value="EUR">EUR/VND</option><option value="USD">USD/VND</option></select></label>
   <label>Số lượng<input id="quantity" type="number" step="any" min="0" inputmode="decimal"></label>
@@ -472,8 +476,34 @@ function bankParts(asset) {
   const bank=match[1].replace(/^hd\s*bank$/i,'HDBank');
   return {group:bank+' '+match[2],bank,channel:match[3],number:match[4]};
 }
+const purchaseNames={gold:'Đầu tư vàng',EUR:'Euro',land:'Đầu tư đất'};
+function purchaseType(asset) {
+  if (!['Đầu tư','Tiền mặt'].includes(asset.cat)) return '';
+  const p=positionFor(asset);
+  if (p?.mode==='gold' || p?.mode==='EUR') return p.mode;
+  if (asset.cat==='Đầu tư' && (p?.kind==='land' || /đất|bất động sản/iu.test(asset.name))) return 'land';
+  return '';
+}
+function purchaseLabel(asset) {
+  const title=asset.name.replace(/\s*\([\d.,]+\s*(?:chỉ|EUR)\)\s*$/iu,'').trim();
+  const main=asset.lotNo ? 'Lần mua '+asset.lotNo : 'Khoản đã ghi';
+  return main+(groupKey(title)===groupKey(groupOf(asset))?'':' · '+title);
+}
+function numberLots(rows) {
+  const used=new Map();
+  for (const asset of rows) {
+    const type=purchaseType(asset);
+    if (!type || !asset.position?.purchased) continue;
+    const k=groupKey(groupOf(asset));
+    if (!used.has(k)) used.set(k,new Set());
+    const numbers=used.get(k);
+    if (!(Number.isSafeInteger(asset.lotNo) && asset.lotNo>0) || numbers.has(asset.lotNo))
+      asset.lotNo=Math.max(0,...numbers)+1;
+    numbers.add(asset.lotNo);
+  }
+}
 function groupOf(asset) {
-  return (typeof asset.group==='string' && asset.group.trim()) || bankParts(asset)?.group || (isBook(asset) ? asset.name.trim() : '');
+  return (typeof asset.group==='string' && asset.group.trim()) || purchaseNames[purchaseType(asset)] || bankParts(asset)?.group || (isBook(asset) ? asset.name.trim() : '');
 }
 function childName(asset) {
   const parts=bankParts(asset);
@@ -485,6 +515,7 @@ function bookChannel(asset) {
   return asset.channel || (/\bonline\b/i.test(asset.name)?'Online':/tại quầy/i.test(asset.name)?'Tại quầy':'');
 }
 function numberBooks(rows) {
+  numberLots(rows);
   const registry=new Map();
   for (const row of rows) {
     if (!isBook(row)) continue;
@@ -510,6 +541,7 @@ function bookLabel(asset) {
   return parts.join(' · ');
 }
 function fullName(asset) {
+  if (purchaseType(asset)) return groupOf(asset)+' · '+purchaseLabel(asset);
   if (isBook(asset) && asset.bookNo && groupOf(asset)) return groupOf(asset)+' · '+bookLabel(asset);
   const group=groupOf(asset);
   if (!group || groupKey(asset.name).includes(groupKey(group))) return asset.name;
@@ -542,7 +574,14 @@ function setupGroups(asset,index) {
   $('group-name').value='';
   groupChoice();
 }
-$('asset-group').onchange=groupChoice;
+$('asset-group').onchange=()=>{
+  groupChoice();
+  if (idx>=0 || !$('book-info-form').hidden) return;
+  const value=$('asset-group').value;
+  const sample=data.find(a=>'group:'+groupKey(groupOf(a))===value);
+  const kind=sample && purchaseType(sample);
+  if (kind && !$('amount').value && !$('name').value) edit(-1,groupOf(sample),-1,kind);
+};
 function assignGroup(rows,asset,index) {
   const value=$('asset-group').value;
   if (!value) return true;
@@ -597,10 +636,15 @@ function renderAccountRow(rows,asset,index) {
     const name = document.createElement('div');
     name.className = 'asset-name';
     const book=isBook(asset) && groupOf(asset);
-    name.textContent = book ? bookLabel(asset) : childName(asset);
+    const kind=purchaseType(asset);
+    name.textContent = book ? bookLabel(asset) : kind ? purchaseLabel(asset) : childName(asset);
     const category = document.createElement('small');
     category.textContent = asset.goal ? 'Quỹ mục tiêu' : asset.cat;
     if (book) category.textContent=asset.deposit ? 'Chi tiết sổ' : 'Chưa nhập kỳ hạn';
+    if (kind) {
+      const p=positionFor(asset);
+      category.textContent=p.purchased ? dateLabel.format(Date.parse(p.purchased)) : 'Chưa nhập ngày mua';
+    }
     name.append(category);
     const amount = document.createElement('strong');
     amount.className = 'money';
@@ -609,12 +653,18 @@ function renderAccountRow(rows,asset,index) {
     button.textContent = 'Sửa';
     button.setAttribute('aria-label', 'Sửa ' + fullName(asset));
     button.onclick = () => asset.goal ? openGoal(index) : edit(index);
-    row.append(assetIcon(book?{...asset,name:groupOf(asset)+' '+asset.name}:asset), name, amount, button);
+    row.append(assetIcon(book || kind?{...asset,name:groupOf(asset)+' '+asset.name}:asset), name, amount, button);
     button.className = 'edit-asset';
     if (book && asset.deposit) {
       const d=depositEstimate(asset);
       const info=[d.start && 'Gửi '+d.start,d.rate,d.term,d.due && 'Đáo hạn '+d.due].filter(Boolean);
       if (info.length) element(row,'div',info.join(' · '),'book-info');
+    }
+    if (kind) {
+      const p=positionFor(asset);
+      const qty=hidden?'••••••':p.quantity.toLocaleString('vi-VN',{maximumFractionDigits:8})+' '+p.unit;
+      const price=p.buyRate!=null ? fmt(p.buyRate)+'/'+p.unit : 'Chưa nhập';
+      element(row,'div',qty+' · '+(kind==='EUR'?'Tỷ giá mua ':'Giá mua ')+price,'book-info');
     }
     showAssetDetails(row, asset);
     if (asset.cat === 'Tiết kiệm' || positionFor(asset)) makeExpandable(row, asset, index);
@@ -652,11 +702,37 @@ function renderAccounts() {
     const name=element(summary,'div',bucket.name,'asset-name');
     const mixedDebt=bucket.items.some(({asset})=>asset.cat==='Nợ');
     const savings=bucket.items.every(({asset})=>asset.cat==='Tiết kiệm' && !asset.goal);
-    element(name,'small',bucket.items.length+(savings?' sổ':' khoản')+(mixedDebt?' · Đã trừ nợ':''));
+    const kind=purchaseType(first);
+    const lots=kind && bucket.items.every(({asset})=>purchaseType(asset)===kind);
+    const positions=lots?bucket.items.map(({asset})=>positionFor(asset)):[];
+    const sameUnits=lots && positions.every(p=>p.unit===positions[0].unit);
+    const totalQty=sameUnits && !hidden?' · '+positions.reduce((sum,p)=>sum+p.quantity,0).toLocaleString('vi-VN',{maximumFractionDigits:8})+' '+positions[0].unit:'';
+    element(name,'small',bucket.items.length+(savings?' sổ':lots && positions.every(p=>p.purchased)?' lần mua':' khoản')+totalQty+(mixedDebt?' · Đã trừ nợ':''));
     element(summary,'strong',fmt(bucket.total),'money');
     element(summary,'span','›','group-arrow').setAttribute('aria-hidden','true');
     const members=element(details,'div','','account-members');
+    if (lots) {
+      const costs=positions.map(p=>p.principal);
+      const prices=positions.map(valuationFor);
+      const cost=costs.every(n=>n!=null)?costs.reduce((a,b)=>a+b,0):null;
+      const value=prices.every(Boolean)?prices.reduce((n,item)=>n+item.value,0):null;
+      const stats=['Gốc '+(cost==null?'chưa đủ dữ liệu':fmt(cost)), 'Hiện tại '+(value==null?'chưa đủ dữ liệu':fmt(value))];
+      if(cost!=null && value!=null && !hidden) stats.push((value>=cost?'Lãi ':'Lỗ ')+fmt(Math.abs(value-cost)));
+      element(members,'small',stats.join(' · '),'lot-totals');
+    }
     for (const {asset,index} of bucket.items) renderAccountRow(members,asset,index);
+    if (lots) {
+      const actions=element(members,'div','','book-actions');
+      const add=element(actions,'button','＋ Thêm lần mua','journal-link');
+      add.type='button';
+      add.onclick=()=>edit(-1,bucket.name,-1,kind);
+      for (const {asset,index} of bucket.items) {
+        if (asset.position?.purchased || asset.amount<=1) continue;
+        const split=element(actions,'button','Tách từ khoản cũ'+(bucket.items.length>1?' · '+asset.name:''),'journal-link');
+        split.type='button';
+        split.onclick=()=>edit(-1,bucket.name,index,kind);
+      }
+    }
     if (savings) {
       const actions=element(members,'div','','book-actions');
       const add=element(actions,'button','＋ Thêm sổ','journal-link');
@@ -1805,6 +1881,10 @@ function showAssetDetails(row, asset) {
     element(current, 'strong', fmt(estimate.value), 'money');
     element(current, 'small', estimate.price);
     element(current, 'small', estimate.source);
+    if (purchaseType(asset) && position.principal!=null) {
+      const delta=estimate.value-position.principal;
+      element(cost,'small',hidden?'Lãi/lỗ ••••••':(delta>=0?'Lãi ':'Lỗ ')+fmt(Math.abs(delta)));
+    }
   } else {
     element(current, 'small', position.mode === 'manual' ? 'Nhập giá trong Sửa' : quoteStatus);
   }
@@ -1815,7 +1895,10 @@ function readPosition() {
   const rate = mode === 'manual' && $('unit-price').value ? Number($('unit-price').value) : null;
   const old = data[idx]?.position;
   const date = old?.mode === mode && old?.rate === rate && old?.date ? old.date : todayInVietnam();
-  return {mode, rate, date, quantity:Number($('quantity').value), unit:$('unit').value.trim(),
+  const purchased=$('purchase-date').value;
+  const buyRate=$('buy-rate').value===''?null:Number($('buy-rate').value);
+  return {mode, rate, date,...(purchased?{purchased}:{}),...(buyRate!=null?{buyRate}:{}),
+    ...(purchaseEditor==='land'?{kind:'land'}:{}),quantity:Number($('quantity').value), unit:$('unit').value.trim(),
     principal:$('principal').value ? Number($('principal').value) : null};
 }
 
@@ -1835,21 +1918,61 @@ function updateEstimate() {
     $('quote-box').hidden = $('unit-price').disabled = automatic;
     $('unit').readOnly = automatic;
     if (automatic) $('unit').value = $('pricing').value === 'gold' ? 'chỉ' : $('pricing').value;
+    const unit=$('unit').value.trim() || 'đơn vị';
+    $('buy-label').textContent=($('pricing').value==='EUR'?'Tỷ giá mua':'Đơn giá mua')+' (₫/'+unit+')';
+    const price=Number($('buy-rate').value), qty=Number($('quantity').value);
+    $('buy-hint').textContent=price>0 && qty>0?'Giá mua × số lượng = '+fmt(Math.round(price*qty)):'Nhập đơn giá mua và số lượng để tính tiền gốc.';
     const estimate = valuationFor(readPosition());
     $('valuation').textContent = (estimate ? fmt(estimate.value) + ' ' + estimate.price + ' · ' + estimate.source :
       automatic ? quoteStatus : 'Nhập giá theo đơn vị đã chọn.') + ' Tổng tài sản dùng số tiền ghi sổ.';
   }
 }
 
+let purchaseEditor='', autoAmount=false, autoPrincipal=false;
+function purchaseInput(e) {
+  const id=e.target.id;
+  if (id==='principal') autoPrincipal=false;
+  if (id==='amount') autoAmount=false;
+  if (['quantity','buy-rate'].includes(id) && !$('price-fields').hidden) {
+    const cost=Math.round(Number($('quantity').value)*Number($('buy-rate').value));
+    const safe=cost>0 && Number.isSafeInteger(cost);
+    if (autoPrincipal) $('principal').value=safe?cost:'';
+    if (autoAmount) $('amount').value=safe?cost:'';
+  }
+  updateEstimate();
+}
+function splitPurchase(rows,index,asset) {
+  const source=rows[index], old=positionFor(source), p=asset.position;
+  const kind=purchaseType(source);
+  if (!kind || kind!==purchaseType(asset) || !p || !(asset.amount>0 && asset.amount<source.amount))
+    throw Error('Giá trị ghi sổ cần lớn hơn 0 và nhỏ hơn tổng khoản cũ.');
+  const rest={...source,group:groupOf(source),amount:source.amount-asset.amount,position:{...old}};
+  if (kind!=='land' || old.unit!=='khoản') {
+    if (old.unit!==p.unit || !(p.quantity>0 && p.quantity<old.quantity))
+      throw Error('Số lượng tách phải nhỏ hơn khoản cũ và cùng đơn vị.');
+    rest.position.quantity=Number((old.quantity-p.quantity).toFixed(10));
+    if (!(rest.position.quantity>0)) throw Error('Kiểm tra số lượng còn lại.');
+    if (inferredPosition(source.name)) rest.name=groupOf(source);
+  }
+  if (old.principal!=null) {
+    if (!(p.principal>0 && p.principal<old.principal)) throw Error('Kiểm tra tiền gốc cần tách từ khoản cũ.');
+    rest.position.principal=old.principal-p.principal;
+  }
+  const next=rows.slice();
+  next[index]=rest;
+  next.push(asset);
+  numberLots(next);
+  return next;
+}
 function updateFields() {
   const asset = {name:$('name').value, cat:$('cat').value};
   const savings = asset.cat === 'Tiết kiệm';
-  const position = positionFor(asset);
+  const position = purchaseEditor ? {mode:purchaseEditor==='land'?'manual':purchaseEditor,unit:purchaseEditor==='land'?'m²':purchaseEditor==='gold'?'chỉ':'EUR',quantity:''} : positionFor(asset);
   const investing = !!position;
   $('deposit-fields').hidden = $('deposit-fields').disabled = !savings;
   $('price-fields').hidden = $('price-fields').disabled = !investing;
   $('amount-label').textContent = investing ? 'Giá trị ghi sổ (₫)' : savings ? 'Tiền gửi (₫)' : 'Số tiền VNĐ';
-  if (investing && !$('quantity').value) {
+  if (investing && !purchaseEditor && !$('quantity').value) {
     $('quantity').value = position.quantity;
     $('unit').value = position.unit;
     $('pricing').value = position.mode;
@@ -2064,13 +2187,15 @@ $('scan-file').onchange=async()=>{
   } catch { fail(); }
 };
 
-function edit(i, presetGroup='',sourceIndex=-1) {
+function edit(i, presetGroup='',sourceIndex=-1,kind='') {
   if (busy || !checkSession()) return;
   resetScan();
   $('scan-panel').hidden = i >= 0;
   idx = i;
   splitIndex=sourceIndex;
   const asset = data[i] || {name:'', cat:presetGroup?'Tiết kiệm':groups[0], amount:'',group:presetGroup};
+  purchaseEditor=kind || purchaseType(asset);
+  if (kind) asset.cat=kind==='EUR'?'Tiền mặt':'Đầu tư';
   const position = positionFor(asset);
   $('edit').reset();
   $('asset-heading').textContent=sourceIndex>=0?'Tách sổ từ số dư cũ':presetGroup?'Thêm sổ tiết kiệm':'Thông tin tài sản';
@@ -2078,10 +2203,17 @@ function edit(i, presetGroup='',sourceIndex=-1) {
   $('book-info-form').textContent=!presetGroup?'':sourceIndex>=0 ?
     presetGroup+' · Tách từ sổ '+data[sourceIndex].bookNo+' ('+fmt(data[sourceIndex].amount)+'). Tổng tiền không đổi.':
     presetGroup+' · Mỗi lần gửi tạo một sổ mới và tăng tổng tài sản.';
+  if (kind) {
+    $('asset-heading').textContent=sourceIndex>=0?'Tách lần mua từ khoản cũ':'Thêm lần mua';
+    $('book-info-form').textContent=sourceIndex>=0 ?
+      presetGroup+' · Tách từ '+fmt(data[sourceIndex].amount)+'. Giá trị ghi sổ và số lượng sẽ được trừ khỏi khoản cũ.':
+      presetGroup+' · Mỗi lần mua được lưu riêng. Giá trị ghi sổ được cộng vào tổng tài sản.';
+  }
   $('name').required=!presetGroup;
   $('book-channel').value=bookChannel(asset);
   $('name').value = asset.name;
   $('name').placeholder = presetGroup ? 'Để trống để đặt tên tự động' : 'Tên tài sản';
+  if (kind) $('name').placeholder=kind==='land'?'Tên hoặc vị trí lô đất':'Để trống để đánh số lần mua';
   $('cat').value = asset.cat;
   setupGroups(asset,i);
   $('asset-group').disabled=$('cat').disabled=!!presetGroup;
@@ -2094,13 +2226,29 @@ function edit(i, presetGroup='',sourceIndex=-1) {
   $('quantity').value = position?.quantity ?? '';
   $('unit').value = position?.unit || '';
   $('unit-price').value = position?.rate ?? '';
+  $('purchase-date').value=position?.purchased || '';
+  $('purchase-date').max=todayInVietnam();
+  $('buy-rate').value=position?.buyRate ?? '';
+  $('purchase-date').required=$('buy-rate').required=!!kind;
+  $('pricing').disabled=!!purchaseEditor;
+  $('quantity').required=!!purchaseEditor;
+  if (kind) {
+    $('quantity').value='';
+    $('pricing').value=kind==='land'?'manual':kind;
+    $('unit').value=kind==='land'?'m²':kind==='gold'?'chỉ':'EUR';
+    
+  }
+  autoAmount=i<0 || Boolean(position?.purchased && position.principal===asset.amount);
+  autoPrincipal=position?.principal==null || position.buyRate>0 && Math.round(position.buyRate*position.quantity)===position.principal;
   $('remove').hidden = i < 0;
   updateFields();
+  if(kind==='land' && sourceIndex>=0 && positionFor(data[sourceIndex]).unit!=='khoản') $('unit').value=positionFor(data[sourceIndex]).unit;
+  updateEstimate();
   $('editor').showModal();
 }
 $('cat').onchange = updateFields;
 $('name').onchange = updateFields;
-$('edit').oninput = updateEstimate;
+$('edit').oninput = purchaseInput;
 $('pricing').onchange = updateEstimate;
 $('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edit').onsubmit=async e=>{e.preventDefault();if(scanJob)return;let r={name:$('name').value.trim() || (!$('book-info-form').hidden ? $('asset-group').selectedOptions[0].text : ''),cat:$('cat').value,amount:Number($('amount').value)};if(!r.name||!Number.isSafeInteger(r.amount)||r.amount<0)return;
   if (!$('deposit-fields').hidden) {
@@ -2115,6 +2263,17 @@ $('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edi
   }
   const rows = data.slice();
   if (!assignGroup(rows,r,idx)) return alert('Hãy nhập tên nhóm hoặc chọn lại nhóm.');
+  if (purchaseEditor && idx<0) {
+    if (!r.position?.purchased || !(r.position.buyRate>0) || !(r.position.principal>0) || !(r.amount>0))
+      return alert('Nhập ngày mua, số lượng, đơn giá mua, tiền gốc và giá trị ghi sổ.');
+    if (splitIndex>=0) {
+      let next;
+      try { next=splitPurchase(rows,splitIndex,r); } catch(error) { return alert(error.message); }
+      if (!confirm('Giá trị ghi sổ còn lại '+fmt(next[splitIndex].amount)+'. Tách lần mua này và giữ nguyên tổng tài sản?')) return;
+      await synchronize(withEntry(next,{name:fullName(r),cat:r.cat,title:'Tách lần mua',note:groupOf(r),delta:0}));
+      return;
+    }
+  }
   if (splitIndex>=0) {
     const next=splitDeposit(rows,splitIndex,r);
     if (!next) return alert('Số tiền tách phải lớn hơn 0 và nhỏ hơn số dư sổ cũ.');
@@ -2126,7 +2285,8 @@ $('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edi
   if (idx < 0) rows.push(r);
   else {
     const previous = data[idx];
-    const {position, deposit, group, channel, bookNo, ...other} = previous;
+    const {position, deposit, group, channel, bookNo, lotNo, ...other} = previous;
+    if (purchaseType(r) && r.position?.purchased && lotNo && groupOf(previous)===groupOf(r)) r.lotNo=lotNo;
     if (isBook(r) && bookNo && groupOf(previous)===groupOf(r)) r.bookNo=bookNo;
     const updated = {...other, ...r};
     if (JSON.stringify(previous) === JSON.stringify(updated)) {
