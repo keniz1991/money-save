@@ -122,7 +122,26 @@ dialog{max-height:90dvh;overflow:auto}
   #rows .asset-prices {font-size:14px}
   #rows .asset-prices small {font-size:12px}
 }
-</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 1.9</small></header><main><section id="login"><h2>Đăng nhập</h2><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember"><input id="remember" type="checkbox">Nhớ password</label><small style="display:block;margin-bottom:14px">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
+
+#rows .expandable { position:relative; cursor:pointer }
+#rows .asset-toggle {
+  position:absolute; inset:0 64px 0 0; width:calc(100% - 64px);
+  background:transparent; border-radius:8px; min-height:0;
+}
+#rows .asset-toggle:focus-visible { outline:2px solid #9a5522 }
+#rows .expandable .asset-name small::after {
+  content:'›'; display:inline-block; margin-left:8px; font:bold 16px/10px system-ui; color:#94532e;
+}
+#rows .expanded .asset-name small::after { transform:rotate(90deg) }
+#rows .expandable .asset-extra { position:relative; cursor:text; z-index:1 }
+#rows .expandable .asset-name,#rows .expandable>.money,#rows .expandable>.asset-icon { pointer-events:none }
+#rows .expandable .edit-asset { position:relative; z-index:1 }
+#face-open { display:block; width:100%; margin:0 0 12px; font-weight:600 }
+#face-settings { margin-top:16px; border-top:1px solid #ead9bf; padding-top:16px }
+#face-settings small,#face-setup small,#login-hint { display:block; line-height:1.5; margin:8px 0 12px }
+#face-status:empty { display:none }
+@media(max-width:540px){#rows .asset-toggle{right:50px;width:calc(100% - 50px)}}
+</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.0</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
   <div class="journal-head"><h3>Kế hoạch tiết kiệm</h3><button class="journal-link" id="add-goal">＋ Mục tiêu</button></div>
   <div id="goal-list"></div>
 </section><section id="journal">
@@ -132,7 +151,23 @@ dialog{max-height:90dvh;overflow:auto}
   </div>
   <div id="journal-list"></div>
   <button class="journal-link" id="history-toggle" aria-expanded="false" hidden>Xem ghi chép ›</button>
-</section><section id="report"><h3>Phân bổ tài sản</h3><div id="chart"></div><div id="legend"></div></section><section id="accounts"><h3>Tài khoản & tài sản</h3><input id="search" placeholder="Tìm tài khoản"><p id="empty-wallet" hidden>Ví đang trống.</p><div id="rows"></div></section><section id="settings" hidden><h3>Đồng bộ tự động</h3><button id="pull">Tải lại dữ liệu</button><p id="status" role="status"></p><button id="lock">Khóa ứng dụng</button></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav>
+</section><section id="report"><h3>Phân bổ tài sản</h3><div id="chart"></div><div id="legend"></div></section><section id="accounts"><h3>Tài khoản & tài sản</h3><input id="search" placeholder="Tìm tài khoản"><p id="empty-wallet" hidden>Ví đang trống.</p><div id="rows"></div></section><section id="settings" hidden><h3>Đồng bộ tự động</h3><button id="pull">Tải lại dữ liệu</button><p id="status" role="status"></p><button id="lock">Khóa ứng dụng</button>
+<div id="face-settings">
+  <h3>Face ID</h3>
+  <small id="face-info">Đang kiểm tra thiết bị…</small>
+  <button id="face-enable" hidden>Bật Face ID</button>
+  <button id="face-disable" class="secondary" hidden>Tắt Face ID trên máy này</button>
+  <p id="face-status" role="status"></p>
+</div></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav>
+<dialog id="face-setup">
+  <form id="face-form">
+    <h3>Bật Face ID</h3>
+    <small>Tạo khóa truy cập cho Money Save và xác nhận mật khẩu ví. Sau khi bật, ví sẽ khóa để bạn thử mở bằng Face ID.</small>
+    <label>Mật khẩu Money Save<input type="password" id="face-password" autocomplete="current-password" required></label>
+    <p role="status" id="face-message"></p>
+    <div class="actions"><button id="face-confirm">Tạo khóa truy cập</button><button id="face-cancel" type="button" class="secondary">Hủy</button></div>
+  </form>
+</dialog>
 <dialog id="goal-editor">
   <form id="goal-form">
     <h3 id="goal-heading">Thêm mục tiêu</h3>
@@ -272,6 +307,34 @@ function assetIcon(asset) {
   return icon;
 }
 
+
+const expandedAssets = new Set();
+
+function makeExpandable(row, asset, index) {
+  const key = JSON.stringify([index, asset.name, asset.cat]);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'asset-toggle';
+  toggle.setAttribute('aria-label', 'Chi tiết ' + asset.name);
+  const panel = row.querySelector('.asset-extra');
+  panel.id = 'asset-details-' + index;
+  toggle.setAttribute('aria-controls', panel.id);
+  row.classList.add('expandable');
+  row.append(toggle);
+  function update() {
+    const open = expandedAssets.has(key);
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    row.classList.toggle('expanded', open);
+  }
+  toggle.onclick = () => {
+    if (expandedAssets.has(key)) expandedAssets.delete(key);
+    else expandedAssets.add(key);
+    update();
+  };
+  update();
+}
+
 function renderAccounts() {
   const rows = $('rows');
   const query = $('search').value.trim().toLowerCase();
@@ -284,7 +347,7 @@ function renderAccounts() {
     name.className = 'asset-name';
     name.textContent = asset.name;
     const category = document.createElement('small');
-    category.textContent = asset.goal ? 'Quỹ mục tiêu' : positionFor(asset) ? asset.cat + ' · Ghi sổ' : asset.cat;
+    category.textContent = asset.goal ? 'Quỹ mục tiêu' : asset.cat;
     name.append(category);
     const amount = document.createElement('strong');
     amount.className = 'money';
@@ -294,7 +357,9 @@ function renderAccounts() {
     button.setAttribute('aria-label', 'Sửa ' + asset.name);
     button.onclick = () => asset.goal ? openGoal(index) : edit(index);
     row.append(assetIcon(asset), name, amount, button);
+    button.className = 'edit-asset';
     showAssetDetails(row, asset);
+    if (positionFor(asset)) makeExpandable(row, asset, index);
     rows.append(row);
   });
 }
@@ -702,6 +767,155 @@ async function sessionStore(mode, run) {
 let savedKey = null;
 let loginRevision = 0;
 
+
+const faceStoreKey = 'money-save-face-v1';
+const defaultHint = $('login-hint').textContent;
+let faceRecord = null;
+let pendingCredential = null;
+let faceAvailable = false;
+let enrolling = false;
+
+function randomBytes(length) {
+  return crypto.getRandomValues(new Uint8Array(length));
+}
+
+function faceUI() {
+  const enabled = Boolean(faceRecord);
+  $('face-open').hidden = !enabled || !faceAvailable;
+  $('face-enable').hidden = enabled || !faceAvailable;
+  $('face-disable').hidden = !enabled;
+  $('remember-option').hidden = enabled;
+  $('login-hint').textContent = enabled
+    ? 'Ví tự khóa sau 5 phút. Bạn cũng có thể mở bằng mật khẩu.'
+    : defaultHint;
+  $('face-info').textContent = !faceAvailable
+    ? 'Thiết bị hoặc trình duyệt này chưa hỗ trợ mở ví bằng khóa truy cập.'
+    : enabled
+      ? 'Đã bật trên trình duyệt này đến ' + dateLabel.format(faceRecord.until) + '. Bạn có thể tắt để thiết lập lại.'
+      : 'Dùng khóa truy cập của iPhone trong 30 ngày. Face ID thay thế “Nhớ password” trên trình duyệt này.';
+}
+
+async function prepareFace() {
+  try {
+    faceRecord = await sessionStore('readonly', store => store.get(faceStoreKey)) || null;
+    if (faceRecord && faceRecord.until <= Date.now()) faceRecord = null;
+    if (window.isSecureContext && window.PublicKeyCredential && navigator.credentials) {
+      faceAvailable = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    }
+  } catch {
+    faceAvailable = false;
+  }
+  faceUI();
+}
+
+async function faceKey(credential) {
+  const raw = credential.getClientExtensionResults().prf?.results?.first;
+  if (!raw) throw Error('Khóa này chưa hỗ trợ bảo vệ phiên bằng PRF. Hãy dùng mật khẩu hoặc cập nhật iOS.');
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt','decrypt']);
+}
+
+async function verifyFace(record) {
+  const credential = await navigator.credentials.get({publicKey:{
+    challenge:randomBytes(32), timeout:60000, userVerification:'required',
+    allowCredentials:[{type:'public-key', id:record.id, transports:['internal']}],
+    extensions:{prf:{eval:{first:record.salt}}}
+  }});
+  if (!credential) throw Error('Chưa xác thực được khóa truy cập.');
+  return faceKey(credential);
+}
+
+function faceError(error) {
+  if (error.name === 'NotAllowedError' || error.name === 'AbortError') return 'Chưa hoàn tất xác thực. Hãy thử lại hoặc dùng mật khẩu.';
+  if (error.name === 'OperationError') return 'Khóa không khớp. Hãy đăng nhập bằng mật khẩu và thiết lập lại Face ID.';
+  return error.message || 'Không thể dùng Face ID trên trình duyệt này.';
+}
+
+function resetFaceSetup() {
+  pendingCredential = null;
+  $('face-password').value = '';
+  $('face-message').textContent = '';
+  $('face-confirm').textContent = 'Tạo khóa truy cập';
+}
+$('face-enable').onclick = () => {
+  if (busy || !checkSession()) return;
+  resetFaceSetup();
+  $('face-setup').showModal();
+};
+$('face-cancel').onclick = () => $('face-setup').close();
+$('face-setup').onclose = resetFaceSetup;
+$('face-setup').oncancel = event => { if (enrolling) event.preventDefault(); };
+
+$('face-form').onsubmit = async event => {
+  event.preventDefault();
+  if (enrolling || !checkSession()) return;
+  const current = sessionKey;
+  enrolling = $('face-confirm').disabled = $('face-cancel').disabled = true;
+  try {
+    let key;
+    if (!pendingCredential) {
+      const salt = randomBytes(32);
+      const credential = await navigator.credentials.create({publicKey:{
+        rp:{name:'Money Save'},
+        user:{id:randomBytes(32), name:'LinhLan', displayName:'Money Save · LinhLan'},
+        challenge:randomBytes(32), timeout:60000,
+        pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+        authenticatorSelection:{authenticatorAttachment:'platform', residentKey:'required', userVerification:'required'},
+        extensions:{prf:{eval:{first:salt}}}
+      }});
+      if (!credential || current !== sessionKey || !$('face-setup').open) return;
+      const prf = credential.getClientExtensionResults().prf;
+      if (!prf) throw Error('Trình quản lý khóa chưa hỗ trợ PRF. Hãy dùng mật khẩu hoặc cập nhật iOS.');
+      pendingCredential = {id:credential.rawId, salt};
+      $('face-confirm').textContent = 'Xác nhận Face ID';
+      if (!prf.results?.first) {
+        $('face-message').textContent = 'Đã tạo khóa. Bấm Xác nhận Face ID để hoàn tất.';
+        return;
+      }
+      key = await faceKey(credential);
+    } else {
+      key = await verifyFace(pendingCredential);
+    }
+    if (current !== sessionKey || !checkSession() || !$('face-setup').open) return;
+    const wallet = await requestWallet({action:'login', user:'LinhLan', password:$('face-password').value, remember:true});
+    const iv = randomBytes(12);
+    const cipher = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(wallet.ticket));
+    if (current !== sessionKey || !checkSession() || !$('face-setup').open) return;
+    const record = {...pendingCredential, iv, cipher, until:Number(wallet.ticket.split('.')[0])};
+    await sessionStore('readwrite', store => {
+      store.delete('cloud-login');
+      return store.put(record, faceStoreKey);
+    });
+    faceRecord = record;
+    faceUI();
+    lock();
+  } catch (error) {
+    $('face-message').textContent = faceError(error);
+  } finally {
+    enrolling = $('face-confirm').disabled = $('face-cancel').disabled = false;
+  }
+};
+
+$('face-disable').onclick = async () => {
+  if (!checkSession() || !confirm('Tắt mở ví bằng Face ID trên trình duyệt này?')) return;
+  try {
+    await sessionStore('readwrite', store => store.delete(faceStoreKey));
+    faceRecord = null;
+    faceUI();
+    $('face-status').textContent = 'Đã tắt. Khóa truy cập có thể được xóa trong ứng dụng Mật khẩu của iPhone.';
+  } catch {
+    $('face-status').textContent = 'Chưa tắt được Face ID. Hãy thử lại.';
+  }
+};
+
+async function openWithFace() {
+  const record = faceRecord;
+  if (!record || record.until <= Date.now()) throw Error('Phiên Face ID đã hết hạn. Dùng mật khẩu rồi bật lại Face ID trong Cài đặt.');
+  const key = await verifyFace(record);
+  const bytes = await crypto.subtle.decrypt({name:'AES-GCM', iv:record.iv}, key, record.cipher);
+  const ticket = new TextDecoder().decode(bytes);
+  return requestWallet({action:'login', ticket, remember:false});
+}
+
 function showSavedLogin(key) {
   savedKey = key;
   $('remember').checked = Boolean(key);
@@ -712,6 +926,7 @@ function showSavedLogin(key) {
 async function loadSavedLogin() {
   const revision = ++loginRevision;
   showSavedLogin(null);
+  if (faceRecord) return;
   try {
     const key = await sessionStore('readonly', store => store.get('cloud-login'));
     if (revision === loginRevision && !sessionKey && key?.ticket && Number(key.ticket.split('.')[0]) > Date.now()) {
@@ -777,6 +992,11 @@ function showWallet() {
 }
 
 function lock() {
+  $('face-setup').close();
+  resetFaceSetup();
+  $('face-status').textContent = '';
+  if (faceRecord && faceRecord.until <= Date.now()) faceRecord = null;
+  faceUI();
   if (rememberedId) forgetSession(rememberedId);
   clearTimeout(timer);
   sessionKey = null;
@@ -784,6 +1004,7 @@ function lock() {
   expiresAt = 0;
   data = [];
   entries = [];
+  expandedAssets.clear();
   expanded = false;
   for (const id of ['goal-editor','fund-editor']) $(id).close();
   $('goal-form').reset();
@@ -867,17 +1088,22 @@ window.addEventListener('storage', event => {
   if (event.key === leaseStorageKey || event.key === null) checkSession();
 });
 
-$('auth').onsubmit = async event => {
+$('auth').onsubmit = event => {
   event.preventDefault();
+  return unlockWallet(false);
+};
+$('face-open').onclick = () => unlockWallet(true);
+
+async function unlockWallet(useFace) {
   if (unlocking || busy) return;
   if ($('user').value !== 'LinhLan') return alert('Sai tên đăng nhập');
   unlocking = authButton.disabled = $('remember').disabled = true;
   try {
-    const remember = $('remember').checked;
+    const remember = !useFace && !faceRecord && $('remember').checked;
     const credentials = $('pass').value
       ? {user:$('user').value, password:$('pass').value}
       : {ticket:savedKey?.ticket};
-    const wallet = await requestWallet({action:'login', ...credentials, remember});
+    const wallet = useFace ? await openWithFace() : await requestWallet({action:'login', ...credentials, remember});
     const activeKey = {ticket:wallet.ticket, remember};
     sha = wallet.sha;
     const previous = readLease();
@@ -888,7 +1114,7 @@ $('auth').onsubmit = async event => {
     await persistLogin(activeKey, remember);
     showWallet();
   } catch (error) {
-    alert(error.name === 'OperationError' ? 'Sai mật khẩu hoặc dữ liệu lỗi' : error.message);
+    alert(useFace ? faceError(error) : error.message);
   } finally {
     unlocking = authButton.disabled = $('remember').disabled = false;
   }
@@ -896,7 +1122,7 @@ $('auth').onsubmit = async event => {
 
 authButton.disabled = true;
 unlocking = true;
-restoreSession().then(() => {
+prepareFace().then(restoreSession).then(() => {
   if (!sessionKey) return loadSavedLogin();
 }).finally(() => {
   unlocking = authButton.disabled = false;
@@ -1113,7 +1339,7 @@ $('remove').onclick = () => {
 };
 $('eye').onclick=()=>{hidden=!hidden;render()};$('search').oninput=render;$('lock').onclick=lock;document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('settings').hidden=b.dataset.go!=='settings';$(b.dataset.go).scrollIntoView({behavior:'smooth'})});
 async function synchronize(rows) {
-  const activeDialog = ['goal-editor','fund-editor','transaction','editor'].map($).find(dialog => dialog.open);
+  const activeDialog = ['face-setup','goal-editor','fund-editor','transaction','editor'].map($).find(dialog => dialog.open);
   if (busy || !checkSession() || (!rows && activeDialog)) return;
   busy = true;
   const key = sessionKey;
