@@ -174,7 +174,14 @@ padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right)) max(10
 #ai-send:disabled{opacity:.45}
 #ai-alt a{color:#821d27;margin-left:10px}
 #ai-alt{font-size:14px}
-</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.4</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
+#rows .deposit-card{grid-column:1/-1;background:#faf5eb;border-radius:14px;padding:12px 14px;display:grid;gap:6px;font-size:14px}
+.deposit-card>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.deposit-card strong{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.deposit-card .deposit-total{border-top:1px solid #e6d5bd;padding-top:8px;margin-top:2px}
+.deposit-card .deposit-total strong{font-size:16px;color:#9b202d}
+.deposit-card small{font-size:13px;line-height:1.45}
+#interest{display:block;line-height:1.55;margin:8px 0}
+</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.5</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
   <div class="journal-head"><h3>Kế hoạch tiết kiệm</h3><button class="journal-link" id="add-goal">＋ Mục tiêu</button></div>
   <div id="goal-list"></div>
   <button id="ask-ai">✦ Hỏi AI về kế hoạch tiết kiệm <span>›</span></button>
@@ -265,7 +272,7 @@ padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right)) max(10
   <label>Lãi suất (%/năm)<input id="apr" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="Ví dụ 5.5"></label>
   <label>Ngày gửi<input id="opened" type="date"></label>
   <label>Kỳ hạn (tháng)<input id="months" type="number" min="1" max="600" step="1" inputmode="numeric"></label>
-  <small id="interest"></small>
+  <small id="interest" aria-live="polite"></small>
 </fieldset>
 <fieldset id="price-fields" hidden>
   <legend>Định giá khoản đầu tư</legend>
@@ -413,7 +420,7 @@ function renderAccounts() {
     row.append(assetIcon(asset), name, amount, button);
     button.className = 'edit-asset';
     showAssetDetails(row, asset);
-    if (positionFor(asset)) makeExpandable(row, asset, index);
+    if (asset.cat === 'Tiết kiệm' || positionFor(asset)) makeExpandable(row, asset, index);
     rows.append(row);
   });
 }
@@ -1355,20 +1362,59 @@ function addMonths(start, months) {
   return result;
 }
 
+function depositEstimate(asset) {
+  const {apr,opened,months} = asset.deposit || {};
+  const start = Date.parse(opened);
+  const hasDate = typeof opened === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(opened) &&
+    Number.isFinite(start) && new Date(start).toISOString().slice(0,10) === opened;
+  const hasTerm = Number.isInteger(months) && months >= 1 && months <= 600;
+  const hasRate = Number.isFinite(apr) && apr >= 0 && apr <= 100;
+  const hasAmount = Number.isSafeInteger(asset.amount) && asset.amount >= 0;
+  const missing = [];
+  if (!hasDate) missing.push('ngày gửi');
+  if (!hasTerm) missing.push('kỳ hạn');
+  if (!hasRate) missing.push('lãi suất');
+  if (!hasAmount) missing.push('tiền gửi');
+  const maturity = hasDate && hasTerm ? addMonths(opened,months) : null;
+  const days = maturity ? (maturity.getTime()-start)/86400000 : null;
+  const interest = missing.length ? null : Math.round(asset.amount*apr*days/36500);
+  return {
+    start:hasDate ? dateLabel.format(start) : '',
+    term:hasTerm ? months+' tháng' : '',
+    rate:hasRate ? apr.toLocaleString('vi-VN',{maximumFractionDigits:8})+'%/năm' : '',
+    due:maturity ? dateLabel.format(maturity) : '', days, interest,
+    total:interest == null ? null : asset.amount+interest, missing
+  };
+}
+
 function depositText(asset) {
-  const {apr, opened, months} = asset.deposit;
-  const parts = [];
-  if (apr != null) parts.push(apr.toLocaleString('vi-VN') + '%/năm');
-  if (months) parts.push(months + ' tháng');
-  if (opened) parts.push('Gửi ' + dateLabel.format(Date.parse(opened)));
-  if (opened && months) {
-    if (!Number.isInteger(months) || months > 600 || months < 1) return 'Kiểm tra kỳ hạn';
-    const maturity = addMonths(opened, months);
-    const days = (maturity.getTime() - Date.parse(opened)) / 86400000;
-    parts.push('Đáo hạn ' + dateLabel.format(maturity));
-    if (apr != null) parts.push('Lãi dự tính ' + fmt(Math.round(asset.amount * apr * days / 36500)));
+  const d = depositEstimate(asset);
+  const parts = [d.rate,d.term,d.start && 'Gửi '+d.start];
+  if (d.due) parts.push('Đáo hạn '+d.due+' ('+d.days+' ngày)');
+  if (d.interest != null) parts.push('Lãi dự kiến '+fmt(d.interest),'Gốc và lãi '+fmt(d.total));
+  if (d.missing.length) parts.push('Cần nhập '+d.missing.join(', '));
+  return parts.filter(Boolean).join(' · ');
+}
+
+function showDeposit(row,asset) {
+  const d = depositEstimate(asset);
+  const panel = element(row,'div','','asset-extra deposit-card');
+  function line(label,value,style) {
+    const item = element(panel,'div','',style);
+    element(item,'span',label);
+    element(item,'strong',value);
   }
-  return parts.join(' · ');
+  if (d.start) line('Ngày gửi',d.start);
+  if (d.term) line('Kỳ hạn',d.term);
+  if (d.rate) line('Lãi suất',d.rate);
+  if (d.due) line('Ngày đáo hạn',d.due);
+  if (d.interest != null) {
+    line('Tiền lãi dự kiến',fmt(d.interest));
+    line('Tổng gốc và lãi',fmt(d.total),'deposit-total');
+    element(panel,'small','Ước tính lãi cuối kỳ theo '+d.days+' ngày thực tế/365, với số dư và lãi suất cố định.');
+  } else {
+    element(panel,'small','Chọn Sửa để bổ sung '+d.missing.join(', ')+' cho khoản gửi này.');
+  }
 }
 
 function inferredPosition(name) {
@@ -1397,9 +1443,7 @@ function valuationFor(position) {
 }
 
 function showAssetDetails(row, asset) {
-  if (asset.cat === 'Tiết kiệm' && asset.deposit) {
-    element(row, 'small', depositText(asset), 'asset-extra');
-  }
+  if (asset.cat === 'Tiết kiệm') return showDeposit(row,asset);
   const position = positionFor(asset);
   if (!position) return;
   const summary = element(row, 'div', '', 'asset-extra asset-prices');
@@ -1435,7 +1479,7 @@ function readDeposit(prefix = '') {
 
 function updateEstimate() {
   if (!$('deposit-fields').hidden) {
-    $('interest').textContent = depositText({deposit:readDeposit(), amount:Number($('amount').value)}) +
+    $('interest').textContent = depositText({deposit:readDeposit(), amount:$('amount').value ? Number($('amount').value) : null}) +
       ' · Lãi đơn ước tính theo số ngày thực tế/365, với số dư cố định.';
   }
   if (!$('price-fields').hidden) {
