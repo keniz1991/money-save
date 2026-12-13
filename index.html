@@ -141,7 +141,7 @@ dialog{max-height:90dvh;overflow:auto}
 #face-settings small,#face-setup small,#login-hint { display:block; line-height:1.5; margin:8px 0 12px }
 #face-status:empty { display:none }
 @media(max-width:540px){#rows .asset-toggle{right:50px;width:calc(100% - 50px)}}
-</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.0</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
+</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.1</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
   <div class="journal-head"><h3>Kế hoạch tiết kiệm</h3><button class="journal-link" id="add-goal">＋ Mục tiêu</button></div>
   <div id="goal-list"></div>
 </section><section id="journal">
@@ -162,7 +162,7 @@ dialog{max-height:90dvh;overflow:auto}
 <dialog id="face-setup">
   <form id="face-form">
     <h3>Bật Face ID</h3>
-    <small>Tạo khóa truy cập cho Money Save và xác nhận mật khẩu ví. Sau khi bật, ví sẽ khóa để bạn thử mở bằng Face ID.</small>
+    <small>Mật khẩu ví sẽ được mã hóa bằng khóa truy cập và lưu trên thiết bị này cho đến khi bạn tắt Face ID hoặc xóa dữ liệu trang web. Sau khi xác nhận, ví sẽ khóa để bạn thử mở lại.</small>
     <label>Mật khẩu Money Save<input type="password" id="face-password" autocomplete="current-password" required></label>
     <p role="status" id="face-message"></p>
     <div class="actions"><button id="face-confirm">Tạo khóa truy cập</button><button id="face-cancel" type="button" class="secondary">Hủy</button></div>
@@ -782,23 +782,28 @@ function randomBytes(length) {
 function faceUI() {
   const enabled = Boolean(faceRecord);
   $('face-open').hidden = !enabled || !faceAvailable;
-  $('face-enable').hidden = enabled || !faceAvailable;
+  const legacy = enabled && faceRecord.version !== 2;
+  $('face-enable').hidden = !faceAvailable || (enabled && !legacy);
+  $('face-enable').textContent = legacy ? 'Nâng cấp Face ID' : 'Bật Face ID';
   $('face-disable').hidden = !enabled;
   $('remember-option').hidden = enabled;
-  $('login-hint').textContent = enabled
+  $('login-hint').textContent = legacy
+    ? 'Vào Cài đặt → Nâng cấp Face ID để bỏ thời hạn cho khóa cũ. Nếu phiên cũ đã hết hạn, hãy đăng nhập bằng mật khẩu.'
+    : enabled
     ? 'Ví tự khóa sau 5 phút. Bạn cũng có thể mở bằng mật khẩu.'
     : defaultHint;
   $('face-info').textContent = !faceAvailable
     ? 'Thiết bị hoặc trình duyệt này chưa hỗ trợ mở ví bằng khóa truy cập.'
-    : enabled
-      ? 'Đã bật trên trình duyệt này đến ' + dateLabel.format(faceRecord.until) + '. Bạn có thể tắt để thiết lập lại.'
-      : 'Dùng khóa truy cập của iPhone trong 30 ngày. Face ID thay thế “Nhớ password” trên trình duyệt này.';
+    : legacy
+      ? 'Xác nhận mật khẩu ví một lần để dùng lại khóa hiện có không giới hạn thời gian.'
+      : enabled
+        ? 'Đã bật Face ID không thời hạn trên trình duyệt này. Ví vẫn tự khóa sau 5 phút.'
+        : 'Bật một lần, không cần gia hạn. Face ID thay thế “Nhớ password” trên trình duyệt này.';
 }
 
 async function prepareFace() {
   try {
     faceRecord = await sessionStore('readonly', store => store.get(faceStoreKey)) || null;
-    if (faceRecord && faceRecord.until <= Date.now()) faceRecord = null;
     if (window.isSecureContext && window.PublicKeyCredential && navigator.credentials) {
       faceAvailable = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
     }
@@ -839,6 +844,10 @@ function resetFaceSetup() {
 $('face-enable').onclick = () => {
   if (busy || !checkSession()) return;
   resetFaceSetup();
+  if (faceRecord) {
+    pendingCredential = {id:faceRecord.id, salt:faceRecord.salt};
+    $('face-confirm').textContent = 'Nâng cấp Face ID';
+  }
   $('face-setup').showModal();
 };
 $('face-cancel').onclick = () => $('face-setup').close();
@@ -876,11 +885,12 @@ $('face-form').onsubmit = async event => {
       key = await verifyFace(pendingCredential);
     }
     if (current !== sessionKey || !checkSession() || !$('face-setup').open) return;
-    const wallet = await requestWallet({action:'login', user:'LinhLan', password:$('face-password').value, remember:true});
+    const password = $('face-password').value;
+    await requestWallet({action:'login', user:'LinhLan', password, remember:false});
     const iv = randomBytes(12);
-    const cipher = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(wallet.ticket));
+    const cipher = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(password));
     if (current !== sessionKey || !checkSession() || !$('face-setup').open) return;
-    const record = {...pendingCredential, iv, cipher, until:Number(wallet.ticket.split('.')[0])};
+    const record = {...pendingCredential, iv, cipher, version:2};
     await sessionStore('readwrite', store => {
       store.delete('cloud-login');
       return store.put(record, faceStoreKey);
@@ -909,11 +919,17 @@ $('face-disable').onclick = async () => {
 
 async function openWithFace() {
   const record = faceRecord;
-  if (!record || record.until <= Date.now()) throw Error('Phiên Face ID đã hết hạn. Dùng mật khẩu rồi bật lại Face ID trong Cài đặt.');
+  if (!record) throw Error('Chưa bật Face ID trên thiết bị này.');
+  if (record.version !== 2 && record.until <= Date.now()) throw Error('Hãy mở ví bằng mật khẩu rồi chọn Cài đặt → Nâng cấp Face ID để dùng tiếp khóa cũ.');
   const key = await verifyFace(record);
   const bytes = await crypto.subtle.decrypt({name:'AES-GCM', iv:record.iv}, key, record.cipher);
-  const ticket = new TextDecoder().decode(bytes);
-  return requestWallet({action:'login', ticket, remember:false});
+  try {
+    const value = new TextDecoder().decode(bytes);
+    const login = record.version === 2 ? {user:'LinhLan',password:value} : {ticket:value};
+    return requestWallet({action:'login', ...login, remember:false});
+  } finally {
+    new Uint8Array(bytes).fill(0);
+  }
 }
 
 function showSavedLogin(key) {
@@ -995,7 +1011,6 @@ function lock() {
   $('face-setup').close();
   resetFaceSetup();
   $('face-status').textContent = '';
-  if (faceRecord && faceRecord.until <= Date.now()) faceRecord = null;
   faceUI();
   if (rememberedId) forgetSession(rememberedId);
   clearTimeout(timer);
