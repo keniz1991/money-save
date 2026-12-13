@@ -196,7 +196,14 @@ padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right)) max(10
 #notices .trend{font-weight:600}
 #notices .price-note{margin:10px 0 0;font-size:12px}
 #notices .due-today{font-weight:700;color:#a5202d}
-</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.6</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="notices">
+#scan-panel{background:#fcf6eb;border-radius:14px;margin:0 0 12px;padding:12px}
+#scan-choose{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;font-weight:600}
+#scan-panel small{margin:7px 0;line-height:1.4}
+#scan-panel summary{color:#821d27;font-size:14px;cursor:pointer;padding:6px 0}
+#scan-paste{width:100%;padding:10px;font:inherit;border-radius:10px;border:1px solid #dbc9ae}
+#scan-status{font-size:14px;font-weight:600;line-height:1.45}
+#scan-panel button:disabled{opacity:.6}
+</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.7</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="notices">
   <div class="journal-head"><h3>Thông báo</h3><button id="refresh-prices" class="journal-link">↻ Cập nhật giá</button></div>
   <div id="maturities"></div>
   <div id="watchlist" aria-live="polite"></div>
@@ -286,7 +293,18 @@ padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right)) max(10
     <label>Ghi chú<input id="memo" maxlength="100" placeholder="Không bắt buộc"></label>
     <button>Lưu</button> <button type="button" id="cancel-entry">Hủy</button>
   </form>
-</dialog><dialog id="editor"><form id="edit"><h3>Thông tin tài sản</h3><label>Tên<input id="name" required maxlength="100"></label><label>Nhóm<select id="cat"><option>Tiền mặt</option><option>Tiết kiệm</option><option>Đầu tư</option><option>Khác</option><option>Nợ</option></select></label><label><span id="amount-label">Số tiền VNĐ</span><input id="amount" type="number" min="0" max="1000000000000000" step="1" required></label><fieldset id="deposit-fields" hidden>
+</dialog><dialog id="editor"><form id="edit"><h3>Thông tin tài sản</h3>
+<div id="scan-panel" hidden>
+  <input id="scan-file" type="file" accept="image/*" hidden>
+  <button id="scan-choose" type="button"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>Chụp hoặc chọn ảnh để điền</button>
+  <small>Mỗi ảnh chỉ nên có một tài sản. Ảnh được đọc trên thiết bị và không lưu vào ví. Cần mạng để tải bộ đọc chữ.</small>
+  <div role="status" id="scan-status"></div>
+  <button id="scan-stop" class="secondary" type="button" hidden>Dừng đọc</button>
+  <details id="scan-manual"><summary>Dán chữ đã sao chép từ ảnh</summary>
+    <textarea id="scan-paste" maxlength="8000" rows="4" placeholder="Dán thông tin tài sản…" aria-label="Nội dung ảnh"></textarea>
+    <button id="scan-use" type="button">Điền thông tin</button>
+  </details>
+</div><label>Tên<input id="name" required maxlength="100"></label><label>Nhóm<select id="cat"><option>Tiền mặt</option><option>Tiết kiệm</option><option>Đầu tư</option><option>Khác</option><option>Nợ</option></select></label><label><span id="amount-label">Số tiền VNĐ</span><input id="amount" type="number" min="0" max="1000000000000000" step="1" required></label><fieldset id="deposit-fields" hidden>
   <legend>Thông tin gửi tiết kiệm</legend>
   <label>Lãi suất (%/năm)<input id="apr" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="Ví dụ 5.5"></label>
   <label>Ngày gửi<input id="opened" type="date"></label>
@@ -301,7 +319,7 @@ padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right)) max(10
   <label>Đơn vị<input id="unit" maxlength="18" placeholder="m², cổ phiếu, lô…"></label>
   <label id="quote-box">Đơn giá hiện tại (₫)<input type="number" id="unit-price" min="0" step="any" inputmode="decimal"></label>
   <small id="valuation"></small>
-</fieldset><label>Ghi chú<input id="asset-note" maxlength="100" placeholder="Không bắt buộc"></label><button>Lưu</button> <button type="button" id="cancel">Hủy</button> <button type="button" id="remove">Xóa</button></form></dialog><script>
+</fieldset><label>Ghi chú<input id="asset-note" maxlength="100" placeholder="Không bắt buộc"></label><button id="asset-save">Lưu</button> <button type="button" id="cancel">Hủy</button> <button type="button" id="remove">Xóa</button></form></dialog><script>
 const $=id=>document.getElementById(id), groups=['Tiền mặt','Tiết kiệm','Đầu tư','Khác','Nợ'], colors=['#b67b38','#d9a83d','#922b32','#79513b','#4c3330'];let data=[],hidden=false,idx=-1,sha=null,busy=false,timer;const fmt=n=>hidden?'••••••':n.toLocaleString('vi-VN')+' ₫';
 const api = 'https://money-save-api.keniz1991.workers.dev/wallet';
 async function requestWallet(body) {
@@ -1198,6 +1216,7 @@ $('ai-form').onsubmit = async e => {
   }
 };
 function lock() {
+  resetScan();
   clearChat();
   $('ai-box').close();
   $('face-setup').close();
@@ -1621,8 +1640,217 @@ function updateFields() {
   updateEstimate();
 }
 
+function extractAsset(text) {
+  const clean = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
+  const raw = text.slice(0,15000).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const lines = raw.map(clean), body = lines.join(' ');
+  const result = {}, warnings = [];
+  const banks = [['HDBank',/hd\s*bank/],['Techcombank',/techcom\s*bank/],['Vikki Bank',/vikki/],['VPBank',/vp\s*bank/],['Vietcombank',/vietcom\s*bank|\bvcb\b/],['VietinBank',/vietin\s*bank/],['BIDV',/\bbidv\b/],['MBBank',/\bmb\s*bank\b/],['Agribank',/agri\s*bank/],['ACB',/\bacb\b/],['Sacombank',/sacom\s*bank/],['TPBank',/tp\s*bank/],['Tikop',/tikop/],['MSB',/\bmsb\b/],['SHB',/\bshb\b/],['VIB',/\bvib\b/]];
+  const found = banks.filter(([_,re])=>re.test(body));
+  const savings = /tiet kiem|tien gui|ky han|ngay gui|ngay dao han|so du goc|savings|deposit/.test(body);
+  const investment = /dau tu|co phieu|chung khoan|vang nhan|vang 999|bao tin minh chau|bat dong san/.test(body);
+  const byLabel = re => lines.flatMap((line,i)=>{
+    const match = line.match(re);
+    if (!match) return [];
+    const tail = line.slice(match.index+match[0].length).replace(/^[\s:：=\-]+/,'');
+    return [tail || lines[i+1] || ''];
+  });
+  const unique = vals=>[...new Set(vals.filter(v=>v!=null && v!==''))];
+  const vnd = s => {
+    if (/\b(usd|eur)\b|[$€]/.test(s)) return null;
+    const m = s.match(/^(?:(?:vnd|vndong|₫|d)\s*)?(\d{1,3}(?:[., ']\d{3})+|\d{4,15})(?:[.,]00)?(?=\s*(?:vnd|d\b|₫|dong\b|$))/);
+    if (!m) return null;
+    const n = Number(m[1].replace(/\D/g,''));
+    return Number.isSafeInteger(n) && n<=1e15 ? n : null;
+  };
+  const values = unique(byLabel(/^(?:so tien gui(?: ban dau)?|tien gui ban dau|so tien goc|so du goc|tien goc|goc ban dau|so du tien gui|so tien tiet kiem|gia tri ghi so|gia tri tai san|so tien dau tu|von dau tu|gia von|tien gui|principal|deposit amount)\b/).map(vnd));
+  const balances = unique(byLabel(/^(?:so du(?: kha dung| hien tai)?|so tien|gia tri hien tai|balance|amount)\b/).map(vnd));
+  const amounts = values.length ? values : balances.length ? balances : unique(lines.filter((l,i)=> !/lai|tong|dao han|so tai khoan|so so/.test(lines[i-1] || '') && /(?:vnd|₫| dong| d)$/.test(l)).map(vnd));
+  const dates = unique(byLabel(/^(?:ngay gui(?: tien)?|ngay mo(?: so| tai khoan)?|ngay bat dau(?: tinh lai)?|ngay hieu luc|ngay phat hanh|start date|opening date)\b/).map(s=>{
+    const m=s.match(/^(\d{1,4})[.\/-](\d{1,2})[.\/-](\d{1,4})\b/);
+    if (!m) return;
+    const [y,d]=m[1].length===4?[m[1],m[3]]:[m[3],m[1]];
+    const iso=y+'-'+m[2].padStart(2,'0')+'-'+d.padStart(2,'0');
+    if (/^(19|20)\d\d-/.test(iso) && Number.isFinite(Date.parse(iso)) && new Date(iso).toISOString().slice(0,10)===iso) return iso;
+  }));
+  const terms=unique(byLabel(/^(?:ky han(?: gui)?|thoi han(?: gui)?|term)\b/).map(s=>{
+    const m=s.match(/^(\d{1,3})\s*(thang|th\b|nam|months?|years?)/);
+    if (m) return Number(m[1])*(/nam|year/.test(m[2])?12:1);
+  }));
+  const rates=unique(byLabel(/^(?:lai suat(?: tien gui| ap dung| co dinh| nam| hien tai)?|interest rate)(?:\s*\(%\/nam\))?/).map(s=>{
+    const m=s.match(/^(\d{1,2}(?:[.,]\d{1,4})?)\s*(?:%|$)/);
+    if (m && !/\/\s*(thang|ngay)/.test(s)) return Number(m[1].replace(',','.'));
+  }));
+  if (found.length>1 || amounts.length>1 || dates.length>1 || terms.length>1 || rates.length>1) {
+    return {result:{},warnings:['Có nhiều thông tin khác nhau. Hãy cắt ảnh chỉ còn một tài sản rồi thử lại.']};
+  }
+  const name = raw.map(l=>l.match(/^(?:Tên tài sản|Tên khoản gửi|Tên sổ|Tên tài khoản tiết kiệm)\s*[:：]\s*(.{2,100})$/i)?.[1]).find(n=>n && !/\d{7}/.test(n));
+  if (name) result.name=name;
+  else if (found.length) result.name=found[0][0]+(savings && /online|truc tuyen/.test(body)?' Online':'');
+  if (amounts.length) result.amount=amounts[0];
+  if (savings) {
+    result.cat='Tiết kiệm';
+    if (rates.length) result.apr=rates[0];
+    if (dates.length) result.opened=dates[0];
+    if (terms[0]>0 && terms[0]<=600) result.months=terms[0];
+  } else {
+    const quantity=body.match(/(\d{1,6}(?:[.,]\d{1,3})?)\s*(chi\b|luong\b|eur\b|usd\b|co phieu\b)/);
+    if (quantity && !/ty gia|don gia|\/chi|\/luong/.test(body) && +quantity[1].replace(',','.')>0 && !/[.,]\d{3}$/.test(quantity[1])) {
+      const type=quantity[2], gold=['chi','luong'].includes(type), stock=type==='co phieu';
+      result.cat=gold || stock?'Đầu tư':'Tiền mặt';
+      result.quantity=Number(quantity[1].replace(',','.'))*(type==='luong'?10:1);
+      result.unit=gold?'chỉ':stock?'cổ phiếu':type.toUpperCase();
+      result.pricing=gold?'gold':stock?'manual':result.unit;
+      result.name ||= gold?'Đầu tư vàng':stock?'Đầu tư chứng khoán':result.unit;
+    } else if (investment) result.cat='Đầu tư';
+    else if (found.length || /tien mat|tai khoan thanh toan/.test(body)) result.cat='Tiền mặt';
+    if (result.cat==='Đầu tư' && values.length && /gia von|von dau tu|tien goc/.test(body)) result.principal=values[0];
+  }
+  if (result.amount==null) warnings.push('Hãy kiểm tra và nhập số tiền bằng VND.');
+  return {result,warnings};
+}
+// OCR runs in a sandbox without access to the wallet origin or storage.
+function scanFrame() {
+  window.onmessage = async event => {
+    if (event.source!==parent || !event.ports[0]) return;
+    window.onmessage=null;
+    const port=event.ports[0];
+    let worker;
+    try {
+      const base='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/';
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src=base+'tesseract.min.js';
+        script.onload=resolve;
+        script.onerror=reject;
+        document.head.append(script);
+      });
+      worker=await Tesseract.createWorker('vie',1,{
+        workerPath:base+'worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',
+        cacheMethod:'none',errorHandler:()=>port.postMessage({error:true}),
+        logger:m=>{if(m.status==='recognizing text') port.postMessage({progress:Math.round(m.progress*100)});}
+      });
+      await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+      const result=await worker.recognize(new Uint8Array(event.data));
+      port.postMessage({text:result.data.text});
+    } catch { port.postMessage({error:true}); }
+    finally { if(worker) worker.terminate(); }
+  };
+}
+
+let scanJob;
+const scannedFields = new Map();
+function stopScan() {
+  const job=scanJob;
+  scanJob=null;
+  if (!job) return;
+  clearTimeout(job.timer);
+  job.port?.close();
+  job.frame?.remove();
+  URL.revokeObjectURL(job.url);
+  $('scan-stop').hidden=true;
+  $('scan-choose').disabled=false;
+  $('asset-save').disabled=false;
+}
+function resetScan() {
+  stopScan();
+  scannedFields.clear();
+  $('scan-file').value=$('scan-paste').value=$('scan-status').textContent='';
+  $('scan-manual').open=false;
+}
+function fillFromText(text) {
+  if (!$('editor').open || idx>=0 || !checkSession()) return;
+  const {result,warnings}=extractAsset(text);
+  const labels={cat:'nhóm',name:'tên',amount:'số tiền',opened:'ngày gửi',months:'kỳ hạn',apr:'lãi suất',quantity:'số lượng',unit:'đơn vị',pricing:'nguồn giá',principal:'tiền gốc'};
+  const filled=[];
+  if (Object.keys(result).length) {
+    for (const [id,previous] of scannedFields) {
+      if ($(id).value===previous) $(id).value=id==='cat'?'Tiền mặt':id==='pricing'?'manual':'';
+    }
+    scannedFields.clear();
+  }
+  for (const [id,value] of Object.entries(result)) {
+    const field=$(id);
+    if (field.value && !['cat','pricing'].includes(id)) continue;
+    field.value=String(value);
+    scannedFields.set(id,field.value);
+    filled.push(labels[id]);
+  }
+  if (filled.length) updateFields();
+  $('scan-status').textContent = (filled.length ? 'Đã điền '+filled.join(', ')+'. Kiểm tra trước khi lưu. ' :
+    warnings[0]?.startsWith('Có nhiều') ? '' : 'Chưa điền thêm được. Thử ảnh rõ hơn hoặc dán chữ từ ảnh. ') + warnings.join(' ');
+}
+$('scan-choose').onclick=()=>$('scan-file').click();
+$('scan-stop').onclick=()=>{stopScan();$('scan-status').textContent='Đã dừng đọc ảnh.';};
+$('scan-use').onclick=()=>{
+  stopScan();
+  fillFromText($('scan-paste').value);
+  $('scan-paste').value='';
+  $('scan-manual').open=false;
+};
+$('editor').addEventListener('close',resetScan);
+$('scan-file').onchange=async()=>{
+  const file=$('scan-file').files?.[0];
+  $('scan-file').value='';
+  if (!file || idx>=0 || !checkSession()) return;
+  stopScan();
+  const status=$('scan-status');
+  if (!file.type.startsWith('image/') || file.size>25*1024*1024) {
+    status.textContent='Hãy chọn ảnh dưới 25 MB.';return;
+  }
+  const job=scanJob={url:URL.createObjectURL(file)};
+  $('scan-stop').hidden=false;
+  $('scan-choose').disabled=$('asset-save').disabled=true;
+  status.textContent='Đang chuẩn bị ảnh…';
+  const fail=()=>{
+    if (job!==scanJob) return;
+    stopScan();
+    status.textContent='Không đọc được ảnh. Thử ảnh chụp màn hình, kiểm tra mạng hoặc dán chữ từ ảnh bên dưới.';
+  };
+  job.timer=setTimeout(fail,90000);
+  try {
+    const img=new Image();
+    img.src=job.url;
+    await img.decode();
+    if (job!==scanJob) return;
+    const scale=Math.min(2,1600/img.width,3000/img.height,Math.sqrt(3600000/(img.width*img.height)));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.round(img.width*scale);
+    canvas.height=Math.round(img.height*scale);
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    canvas.width=canvas.height=1;
+    const pixels=await blob.arrayBuffer();
+    if (job!==scanJob) return;
+    status.textContent='Đang tải bộ đọc tiếng Việt và nhận diện ảnh…';
+    const channel=new MessageChannel();
+    job.port=channel.port1;
+    job.port.onmessage=({data})=>{
+      if (job!==scanJob) return;
+      if (data.error) return fail();
+      if (data.progress!=null) {status.textContent='Đang đọc ảnh · '+data.progress+'%';return;}
+      stopScan();
+      if (typeof data.text==='string') fillFromText(data.text);
+    };
+    const frame=job.frame=document.createElement('iframe');
+    frame.hidden=true;
+    frame.setAttribute('sandbox','allow-scripts');
+    frame.title='Đọc ảnh trên thiết bị';
+    frame.onload=()=>{
+      if (job===scanJob) frame.contentWindow.postMessage(pixels,'*',[channel.port2,pixels]);
+    };
+    frame.srcdoc='<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'unsafe-eval\' https://cdn.jsdelivr.net; worker-src blob:; connect-src https://cdn.jsdelivr.net blob: data:"><scr'+'ipt>('+scanFrame.toString()+')()<\/script>';
+    document.body.append(frame);
+  } catch { fail(); }
+};
+
 function edit(i) {
   if (busy || !checkSession()) return;
+  resetScan();
+  $('scan-panel').hidden = i >= 0;
   idx = i;
   const asset = data[i] || {name:'', cat:groups[0], amount:''};
   const position = positionFor(asset);
@@ -1646,7 +1874,7 @@ $('cat').onchange = updateFields;
 $('name').onchange = updateFields;
 $('edit').oninput = updateEstimate;
 $('pricing').onchange = updateEstimate;
-$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edit').onsubmit=async e=>{e.preventDefault();let r={name:$('name').value.trim(),cat:$('cat').value,amount:Number($('amount').value)};if(!r.name||!Number.isSafeInteger(r.amount)||r.amount<0)return;
+$('add').onclick=()=>edit(-1);$('cancel').onclick=()=>$('editor').close();$('edit').onsubmit=async e=>{e.preventDefault();if(scanJob)return;let r={name:$('name').value.trim(),cat:$('cat').value,amount:Number($('amount').value)};if(!r.name||!Number.isSafeInteger(r.amount)||r.amount<0)return;
   if (!$('deposit-fields').hidden) {
     const deposit = readDeposit();
     if (deposit.apr != null || deposit.months || deposit.opened) r.deposit = deposit;
