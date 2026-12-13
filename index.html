@@ -152,7 +152,7 @@ dialog{max-height:90dvh;overflow:auto}
 #ai-example{text-align:left;font-size:14px;margin-top:10px}
 #ai-state{color:#821d27;line-height:1.45;margin:8px 0}
 #ai-alt a{color:#821d27;margin-left:10px}
-</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.2</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
+</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.3</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
   <div class="journal-head"><h3>Kế hoạch tiết kiệm</h3><button class="journal-link" id="add-goal">＋ Mục tiêu</button></div>
   <div id="goal-list"></div>
   <button id="ask-ai">✦ Hỏi AI về kế hoạch tiết kiệm <span>›</span></button>
@@ -173,7 +173,7 @@ dialog{max-height:90dvh;overflow:auto}
 </div></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav>
 <dialog id="ai-box" aria-labelledby="ai-title">
   <div class="journal-head"><h3 id="ai-title">Trợ lý tiết kiệm</h3><button id="ai-close" class="journal-link">Đóng</button></div>
-  <small>Khi gửi, OpenAI nhận câu hỏi và tối đa 3 lượt trao đổi trước. App không tự gửi số dư. Giá dự kiến chỉ để tham khảo.</small>
+  <small>GPT‑OSS 20B của OpenAI chạy trên Cloudflare. Khi gửi, AI nhận câu hỏi và tối đa 3 lượt trao đổi trước. App không tự gửi số dư. Giá dự kiến chỉ để tham khảo.</small>
   <div id="ai-log" role="log"></div>
   <button id="ai-example" class="secondary">Đi châu Âu tháng 3/2027 dự kiến tốn bao nhiêu và cần tiết kiệm mỗi tháng bao nhiêu?</button>
   <div id="ai-state" role="status"></div>
@@ -1071,8 +1071,8 @@ $('ai-form').onsubmit = async e => {
     const result = await response.json().catch(()=>({}));
     if (aiPending !== request || !checkSession()) return;
     if (!response.ok || !result.answer) {
-      $('ai-state').textContent = response.status===400 || result.code==='missing_key' || result.code==='invalid_key'
-        ? 'Chưa kết nối OpenAI. Bạn có thể sao chép câu hỏi rồi mở ChatGPT.'
+      $('ai-state').textContent = response.status===400 || result.code==='missing_ai'
+        ? 'Chưa kết nối được trợ lý AI. Bạn có thể sao chép câu hỏi rồi mở ChatGPT.'
         : response.status===429 ? 'Đã chạm giới hạn API. Hãy kiểm tra hạn mức hoặc thử lại sau.'
         : response.status===401 ? 'Phiên đã hết hạn. Hãy mở lại ví.' : 'AI chưa phản hồi. Hãy thử lại.';
       $('ai-alt').hidden = false;
