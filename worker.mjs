@@ -74,10 +74,11 @@ export default {
     if (request.method !== 'POST' || request.headers.get('Content-Type') !== 'application/json') return reply(405);
     if (!env.GITHUB_TOKEN || !env.APP_USERNAME || !env.APP_PASSWORD || !env.SESSION_SECRET) return reply(503);
     const body = await request.json().catch(() => null);
-    if (!body || !['login','read','save'].includes(body.action)) return reply(400);
+    if (!body || !['login','read','save','chat'].includes(body.action)) return reply(400);
     try {
       const ticket = await authenticate(env, body);
       if (!ticket) return reply(401);
+      if (body.action === 'chat') return await chat(env, body.messages);
       /** @type {RequestInit} */
       const options = {headers:{
         Authorization:'Bearer ' + env.GITHUB_TOKEN,
@@ -111,3 +112,27 @@ export default {
     }
   }
 };
+
+async function chat(env, messages) {
+  if (!env.OPENAI_API_KEY) return reply(503,{code:'missing_key'});
+  if (!Array.isArray(messages) || !messages.length || messages.length > 7 || messages.length % 2 === 0 ||
+      messages.some((m,i)=> !m || m.role !== (i%2 ? 'assistant':'user') ||
+        typeof m.content !== 'string' || !m.content.trim() || m.content.length > (i%2 ? 4000:1200))) return reply(400);
+  const today = new Date().toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
+  const response = await fetch('https://api.openai.com/v1/responses', {
+    method:'POST', redirect:'error', signal:AbortSignal.timeout(35000),
+    headers:{Authorization:'Bearer '+env.OPENAI_API_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'gpt-4.1-mini', store:false, max_output_tokens:900,
+      instructions:'Bạn là trợ lý lập kế hoạch tiết kiệm Money Save. Hôm nay tại Việt Nam là '+today+
+      '. Trả lời ngắn gọn bằng tiếng Việt, văn bản thuần. Với du lịch, nêu giả định về số người, ngày đi, thời lượng và nơi khởi hành nếu thiếu. Đưa khoảng chi phí VND từng khoản, dự phòng, tổng và mức cần để dành mỗi tháng từ hôm nay đến trước chuyến đi sau khi trừ tiền đã dành nếu biết. Kiểm tra phép cộng. Giá là ước tính, không có dữ liệu trực tiếp. Hỏi thêm để làm rõ. Không yêu cầu mật khẩu hay mã bí mật. Bạn không thể đọc hay thay đổi ví.',
+      input:messages.map(({role,content})=>({role,content}))
+    })
+  });
+  if (!response.ok) return reply(response.status===429 ? 429 : 502,{code:response.status===401?'invalid_key':'provider'});
+  const result = await response.json();
+  const answer = result.output?.filter(m=>m.type==='message').flatMap(m=>m.content)
+    .map(c=>c.type==='output_text'?c.text:c.refusal).filter(Boolean).join('\n').trim();
+  if (!answer) return reply(502);
+  return reply(200,{answer});
+}
