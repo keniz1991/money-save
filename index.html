@@ -181,10 +181,25 @@ padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right)) max(10
 .deposit-card .deposit-total strong{font-size:16px;color:#9b202d}
 .deposit-card small{font-size:13px;line-height:1.45}
 #interest{display:block;line-height:1.55;margin:8px 0}
-</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.5</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
-  <div class="journal-head"><h3>Kế hoạch tiết kiệm</h3><button class="journal-link" id="add-goal">＋ Mục tiêu</button></div>
-  <div id="goal-list"></div>
-  <button id="ask-ai">✦ Hỏi AI về kế hoạch tiết kiệm <span>›</span></button>
+#notices .notice{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;padding:12px 0;border-top:1px solid #eee1d2}
+#notices .notice:last-child{padding-bottom:4px}
+#notices .badge{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#f9ecdf;color:#821d27;font-size:19px;font-weight:700}
+#notices .gold{background:#fff1c4;color:#966008}
+#notices .EUR,#notices .USD{background:#ebf2ff;color:#245498}
+#notices .notice-body{min-width:0;overflow-wrap:anywhere}
+#notices .notice-line{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-size:15px}
+#notices .notice-line strong:last-child{margin-left:auto;color:#961e2b;font-variant-numeric:tabular-nums}
+#notices small{display:block;line-height:1.45;margin-top:4px}
+#notices .up{color:#13734a}
+#notices .down{color:#b32235}
+#notices .quiet{padding:8px 0 12px;margin:0}
+#notices .trend{font-weight:600}
+#notices .price-note{margin:10px 0 0;font-size:12px}
+#notices .due-today{font-weight:700;color:#a5202d}
+</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.6</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="notices">
+  <div class="journal-head"><h3>Thông báo</h3><button id="refresh-prices" class="journal-link">↻ Cập nhật giá</button></div>
+  <div id="maturities"></div>
+  <div id="watchlist" aria-live="polite"></div>
 </section><section id="journal">
   <div class="journal-head">
     <h3 id="journal-title">Ghi chép gần đây</h3>
@@ -192,6 +207,10 @@ padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right)) max(10
   </div>
   <div id="journal-list"></div>
   <button class="journal-link" id="history-toggle" aria-expanded="false" hidden>Xem ghi chép ›</button>
+</section><section id="plans">
+  <div class="journal-head"><h3>Kế hoạch tiết kiệm</h3><button class="journal-link" id="add-goal">＋ Mục tiêu</button></div>
+  <div id="goal-list"></div>
+  <button id="ask-ai">✦ Hỏi AI về kế hoạch tiết kiệm <span>›</span></button>
 </section><section id="report"><h3>Phân bổ tài sản</h3><div id="chart"></div><div id="legend"></div></section><section id="accounts"><h3>Tài khoản & tài sản</h3><input id="search" placeholder="Tìm tài khoản"><p id="empty-wallet" hidden>Ví đang trống.</p><div id="rows"></div></section><section id="settings" hidden><h3>Đồng bộ tự động</h3><button id="pull">Tải lại dữ liệu</button><p id="status" role="status"></p><button id="lock">Khóa ứng dụng</button>
 <div id="face-settings">
   <h3>Face ID</h3>
@@ -784,6 +803,7 @@ function render(){
   $('empty-wallet').hidden = data.length > 0;
   let sums=groups.map(g=>data.filter(r=>r.cat===g).reduce((s,r)=>s+r.amount,0));$('total').textContent=fmt(sums.slice(0,4).reduce((a,b)=>a+b,0)-sums[4]);$('tiles').replaceChildren();$('legend').replaceChildren();groups.forEach((g,i)=>{let d=document.createElement('div');d.textContent=g;let s=document.createElement('strong');s.className='money';s.textContent=fmt(sums[i]);d.append(s);$('tiles').append(d);let l=document.createElement('p');l.textContent='● '+g+' · '+fmt(sums[i]);l.style.color=colors[i];$('legend').append(l)});let sum=sums.reduce((a,b)=>a+b,0),p=0;$('chart').style.background=sum?'conic-gradient('+sums.map((n,i)=>{let a=p;p+=n/sum*100;return colors[i]+' '+a+'% '+p+'%'}).join(',')+')':'#ead9bf';
   renderAccounts();
+  renderNotices();
   renderJournal();
   renderPlans();
 }
@@ -1315,9 +1335,96 @@ prepareFace().then(restoreSession).then(() => {
   unlocking = authButton.disabled = false;
 });
 
+const priceModes = ['gold','EUR','USD'];
+const priceKey = 'money-save-market-v1';
 let quotes = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(priceKey) || '{}');
+  for (const mode of priceModes) {
+    const q = saved[mode];
+    if (Number.isFinite(q?.rate) && q.rate > 0 && Number.isFinite(Date.parse(q.date))) quotes[mode] = q;
+  }
+} catch {}
 let quoteStatus = 'Chưa có báo giá';
 let lastQuoteRequest = 0;
+let fetchingPrices = false;
+let unavailable = new Set();
+
+function notice(parent, icon, mode, label, value) {
+  const item = element(parent,'div','','notice');
+  const badge = element(item,'span',icon,'badge '+mode);
+  badge.setAttribute('aria-hidden','true');
+  const body = element(item,'div','','notice-body');
+  const line = element(body,'div','','notice-line');
+  element(line,'strong',label);
+  element(line,'strong',value);
+  return body;
+}
+
+function renderNotices() {
+  const list = $('maturities'), watch = $('watchlist');
+  list.replaceChildren();
+  watch.replaceChildren();
+  if (!sessionKey) return;
+  const today = todayInVietnam(), start = Date.parse(today), end = addMonths(today,1).getTime();
+  const due = [];
+  let incomplete = 0;
+  const held = new Set();
+  for (const asset of data) {
+    if (asset.cat === 'Tiết kiệm' && (asset.deposit || !asset.goal) && asset.amount > 0) {
+      const d = depositEstimate(asset);
+      const at = d.maturity?.getTime();
+      if (!d.maturity) incomplete++;
+      if (at >= start && at <= end) due.push({name:asset.name,at,label:d.due});
+    }
+    const p = positionFor(asset);
+    if (p?.quantity > 0 && priceModes.includes(p.mode)) held.add(p.mode);
+  }
+  due.sort((a,b)=>a.at-b.at);
+  for (const item of due) {
+    const days = (item.at-start)/86400000;
+    const body = notice(list,'◷','deposit',item.name,item.label);
+    element(body,'small',days ? 'Còn '+days+' ngày đến hạn · Nhớ kiểm tra lịch rút tiền.' :
+      'Đáo hạn hôm nay · Kiểm tra việc rút hoặc tái tục.',days ? '' : 'due-today');
+  }
+  if (!due.length) element(list,'small','Chưa có lịch đáo hạn trong 1 tháng tới.','quiet');
+  if (incomplete) element(list,'small',incomplete+' khoản tiết kiệm chưa đủ ngày gửi hoặc kỳ hạn. Chọn Sửa trong Tài khoản để nhận nhắc hạn.','quiet');
+  $('refresh-prices').hidden = !held.size;
+  $('refresh-prices').disabled = fetchingPrices;
+  $('refresh-prices').textContent = fetchingPrices ? 'Đang cập nhật…' : '↻ Cập nhật giá';
+  for (const mode of priceModes) {
+    if (!held.has(mode)) continue;
+    const gold = mode==='gold', q = quotes[mode];
+    const label = gold ? 'Nhẫn BTMC 999.9' : mode==='EUR' ? 'Euro' : 'Đô la Mỹ';
+    const unit = gold ? 'chỉ' : mode;
+    const body = notice(watch,gold?'◎':mode==='EUR'?'€':'$',mode,label,
+      q ? fmt(Math.round(q.rate))+'/'+unit : fetchingPrices ? 'Đang tải…' : 'Chưa có giá');
+    if (!q) continue;
+    const diff = Number.isFinite(q.previous) ? Math.round(q.rate)-Math.round(q.previous) : null;
+    const trend = hidden ? '••••••' : diff == null ? 'Chưa có giá lần trước để so sánh' :
+      diff === 0 ? '→ Không đổi' : (diff>0?'↑ Tăng ':'↓ Giảm ')+fmt(Math.abs(diff))+'/'+unit;
+    element(body,'small',trend,'trend '+(hidden || !diff ? '' : diff>0 ? 'up' : 'down'));
+    const date = q.date===today ? 'Hôm nay' : dateLabel.format(Date.parse(q.date));
+    const source = gold ? '24K · Bán ra · '+q.source+' · '+q.time+' · ' : 'Frankfurter · ';
+    element(body,'small',source+date+(unavailable.has(mode)?' · Chưa cập nhật được, đang dùng giá đã lưu':''));
+  }
+  if (held.size && !hidden) element(watch,'small','So với lần cập nhật giá thành công trước trên thiết bị này.','price-note');
+}
+
+function savePrices(next) {
+  unavailable = new Set();
+  for (const mode of priceModes) {
+    const q = next[mode], old = quotes[mode];
+    if (!q || (old && (mode==='gold' ? q.at < old.at : q.date < old.date))) {
+      unavailable.add(mode);
+      continue;
+    }
+    quotes[mode] = {...q,previous:old?.rate};
+  }
+  try { localStorage.setItem(priceKey,JSON.stringify(quotes)); } catch {}
+}
+
+$('refresh-prices').onclick = () => { if(checkSession()) refreshQuotes(true); };
 
 async function fetchMarket(url) {
   const response = await fetch(url, {referrerPolicy:'no-referrer', signal:AbortSignal.timeout(15000)});
@@ -1325,19 +1432,21 @@ async function fetchMarket(url) {
   return response.json();
 }
 
-async function refreshQuotes() {
-  if (!sessionKey || Date.now() - lastQuoteRequest < 300000) return;
+async function refreshQuotes(force=false) {
+  if (!sessionKey || fetchingPrices || (!force && Date.now() - lastQuoteRequest < 300000)) return;
+  fetchingPrices = true;
+  renderNotices();
   lastQuoteRequest = Date.now();
   const [gold, fx] = await Promise.allSettled([
     fetchMarket('https://money-save-api.keniz1991.workers.dev/ring-price'),
     fetchMarket('https://api.frankfurter.dev/v2/rates?base=USD&quotes=VND,EUR')
   ]);
   const next = {};
-  if (gold.status === 'fulfilled' && gold.value?.rate > 0 && Number.isFinite(gold.value.at)) {
+  if (gold.status === 'fulfilled' && Number.isFinite(gold.value?.rate) && gold.value.rate > 0 && Number.isFinite(gold.value.at) && Number.isFinite(Date.parse(gold.value.date))) {
     next.gold = gold.value;
   }
   if (fx.status === 'fulfilled' && Array.isArray(fx.value)) {
-    const byCode = code => fx.value.find(r => r.base === 'USD' && r.quote === code &&
+    const byCode = code => fx.value.find(r => r?.base === 'USD' && r.quote === code &&
       Number.isFinite(r.rate) && r.rate > 0 && Number.isFinite(Date.parse(r.date)));
     const vnd = byCode('VND');
     const eur = byCode('EUR');
@@ -1345,8 +1454,10 @@ async function refreshQuotes() {
     if (vnd && eur) next.EUR = {rate:vnd.rate / eur.rate, date:eur.date < vnd.date ? eur.date : vnd.date};
   }
   quoteStatus = 'Chưa tải được giá';
-  quotes = next;
+  savePrices(next);
+  fetchingPrices = false;
   if (sessionKey) {
+    renderNotices();
     renderAccounts();
     if ($('editor').open) updateEstimate();
   }
@@ -1379,6 +1490,7 @@ function depositEstimate(asset) {
   const days = maturity ? (maturity.getTime()-start)/86400000 : null;
   const interest = missing.length ? null : Math.round(asset.amount*apr*days/36500);
   return {
+    maturity,
     start:hasDate ? dateLabel.format(start) : '',
     term:hasTerm ? months+' tháng' : '',
     rate:hasRate ? apr.toLocaleString('vi-VN',{maximumFractionDigits:8})+'%/năm' : '',
@@ -1603,7 +1715,7 @@ async function synchronize(rows) {
 }
 $('pull').onclick = () => synchronize();
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && sessionKey) {refreshQuotes(); synchronize();}
+  if (!document.hidden && sessionKey) {renderNotices(); refreshQuotes(); synchronize();}
 });
 setInterval(() => {
   if (!document.hidden && sessionKey) {refreshQuotes(); synchronize();}
