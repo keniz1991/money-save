@@ -226,7 +226,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:sp
 #rows .book-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
 #rows .book-actions button{font-size:14px}
 #book-info-form{padding:10px 12px;background:#faf5eb;line-height:1.5;border-radius:12px;margin-bottom:12px}
-</style><header><div>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 3.1</small></div>
+</style><header><div>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 3.2</small></div>
 <button type="button" id="refresh-app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M20 15a8.5 8.5 0 0 1-14 3l-3-4"/></svg>Cập nhật app</button>
 </header><div id="refresh-message" role="status"></div><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="notices">
   <div class="journal-head"><h3>Thông báo</h3><button id="refresh-prices" class="journal-link">↻ Cập nhật giá</button></div>
@@ -530,9 +530,8 @@ function setupGroups(asset,index) {
   hint.disabled=true;
   select.replaceChildren(hint,new Option('＋ Tạo nhóm mới','new'));
   const groupsByName=new Map();
-  for (const row of data) {
-    const name=groupOf(row);
-    if (name) groupsByName.set(groupKey(name),name);
+  for (const {name,key} of accountBuckets(data)) {
+    if (name) groupsByName.set(key,name);
   }
   for (const [key,name] of groupsByName) select.add(new Option(name,'group:'+key));
   data.forEach((row,i)=>{
@@ -577,7 +576,20 @@ function accountBuckets(assets) {
     bucket.items.push({asset,index});
     bucket.total+=balance(asset);
   });
-  return buckets;
+  // Only rearrange display groups. Original indices still address the saved books.
+  const rest=[], lan=[], linh=[];
+  let insertAt=-1;
+  for (const bucket of buckets) {
+    const owners=new Set(bucket.key.split(/[^\p{L}\p{N}]+/u).filter(word=>word==='lan'||word==='linh'));
+    if (owners.size!==1 || !bucket.items.every(({asset})=>isBook(asset))) {
+      rest.push(bucket);
+      continue;
+    }
+    if (insertAt<0) insertAt=rest.length;
+    (owners.has('lan')?lan:linh).push(bucket);
+  }
+  if (insertAt>=0) rest.splice(insertAt,0,...lan,...linh);
+  return rest;
 }
 function renderAccountRow(rows,asset,index) {
     const row = document.createElement('div');
