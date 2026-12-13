@@ -141,9 +141,21 @@ dialog{max-height:90dvh;overflow:auto}
 #face-settings small,#face-setup small,#login-hint { display:block; line-height:1.5; margin:8px 0 12px }
 #face-status:empty { display:none }
 @media(max-width:540px){#rows .asset-toggle{right:50px;width:calc(100% - 50px)}}
-</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.1</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
+#ask-ai{display:flex;align-items:center;text-align:left;gap:10px;width:100%;margin-top:10px;background:#faf1e3;color:#821d27;font-weight:600}
+#ask-ai span{margin-left:auto;font-size:21px}
+#ai-box{width:min(94vw,540px);padding:16px;color:#51382b}
+#ai-box small{display:block;line-height:1.45}
+#ai-log{overflow:auto;max-height:38dvh;overscroll-behavior:contain}
+#ai-log p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;border-radius:16px;padding:12px;margin:10px 5% 10px 0;background:#faf3e8}
+#ai-log .ask{background:#821d27;color:white;margin:10px 0 10px 10%}
+#ai-input{display:block;width:100%;padding:12px;font:inherit;border:1px solid #dbc9ae;border-radius:14px;resize:vertical;margin:10px 0}
+#ai-example{text-align:left;font-size:14px;margin-top:10px}
+#ai-state{color:#821d27;line-height:1.45;margin:8px 0}
+#ai-alt a{color:#821d27;margin-left:10px}
+</style><header>◈ Money Save <small style="color:#ffe1a0;display:block;font-size:13px">Quản lý tiền và tài sản · 2.2</small></header><main><section id="login"><h2>Đăng nhập</h2><button id="face-open" type="button" hidden>Mở ví bằng Face ID</button><form id="auth"><label>Tên đăng nhập<input id="user" autocomplete="username" required value="LinhLan"></label><label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label><label class="remember" id="remember-option"><input id="remember" type="checkbox">Nhớ password</label><small id="login-hint">Ví tự khóa sau 5 phút không thao tác. Khi bật ghi nhớ, ai dùng thiết bị này cũng có thể bấm mở ví.</small><button> Mở ví tài sản </button></form></section><div id="app" hidden><section id="summary"><div id="session-warning" role="status"></div><small>TỔNG TÀI SẢN</small><div class="row"><strong class="money" id="total"></strong><button id="eye" aria-label="Ẩn hiện số tiền">◉</button></div><div class="grid" id="tiles"></div></section><section id="plans">
   <div class="journal-head"><h3>Kế hoạch tiết kiệm</h3><button class="journal-link" id="add-goal">＋ Mục tiêu</button></div>
   <div id="goal-list"></div>
+  <button id="ask-ai">✦ Hỏi AI về kế hoạch tiết kiệm <span>›</span></button>
 </section><section id="journal">
   <div class="journal-head">
     <h3 id="journal-title">Ghi chép gần đây</h3>
@@ -159,6 +171,18 @@ dialog{max-height:90dvh;overflow:auto}
   <button id="face-disable" class="secondary" hidden>Tắt Face ID trên máy này</button>
   <p id="face-status" role="status"></p>
 </div></section></div></main><nav id="nav" hidden><button data-go="summary">⌂<br>Tổng quan</button><button data-go="accounts">▤<br>Tài khoản</button><button id="add">＋</button><button data-go="report">◔<br>Báo cáo</button><button data-go="settings">⚙<br>Cài đặt</button></nav>
+<dialog id="ai-box" aria-labelledby="ai-title">
+  <div class="journal-head"><h3 id="ai-title">Trợ lý tiết kiệm</h3><button id="ai-close" class="journal-link">Đóng</button></div>
+  <small>Khi gửi, OpenAI nhận câu hỏi và tối đa 3 lượt trao đổi trước. App không tự gửi số dư. Giá dự kiến chỉ để tham khảo.</small>
+  <div id="ai-log" role="log"></div>
+  <button id="ai-example" class="secondary">Đi châu Âu tháng 3/2027 dự kiến tốn bao nhiêu và cần tiết kiệm mỗi tháng bao nhiêu?</button>
+  <div id="ai-state" role="status"></div>
+  <form id="ai-form">
+    <textarea id="ai-input" rows="2" maxlength="1200" required placeholder="Nhập câu hỏi…" aria-label="Câu hỏi"></textarea>
+    <div class="actions"><button type="button" class="secondary" id="ai-clear">Xóa hội thoại</button><button id="ai-send">Gửi</button></div>
+  </form>
+  <div id="ai-alt" hidden><button class="journal-link" id="ai-copy">Sao chép câu hỏi</button><a href="https://chatgpt.com/" rel="noopener noreferrer" target="_blank">Mở ChatGPT ↗</a></div>
+</dialog>
 <dialog id="face-setup">
   <form id="face-form">
     <h3>Bật Face ID</h3>
@@ -1007,7 +1031,74 @@ function showWallet() {
   scheduleLock();
 }
 
+let aiHistory = [], aiPending = null;
+function clearChat() {
+  aiPending?.abort();
+  aiPending = null;
+  aiHistory = [];
+  $('ai-log').replaceChildren();
+  $('ai-state').textContent = $('ai-input').value = '';
+  $('ai-send').disabled = $('ai-input').disabled = $('ai-example').hidden = false;
+  $('ai-alt').hidden = true;
+}
+$('ask-ai').onclick = () => { if(checkSession()) $('ai-box').showModal(); };
+$('ai-example').onclick = () => { $('ai-input').value = $('ai-example').textContent; $('ai-input').focus(); };
+$('ai-close').onclick = () => $('ai-box').close();
+$('ai-clear').onclick = clearChat;
+$('ai-copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('ai-input').value); $('ai-state').textContent='Đã sao chép. Hãy mở ChatGPT và dán câu hỏi.'; }
+  catch { $('ai-input').select(); }
+};
+function aiLine(content,ask) {
+  const line = document.createElement('p');
+  line.className = ask ? 'ask':'answer';
+  line.textContent = content;
+  $('ai-log').append(line);
+  $('ai-log').scrollTop = $('ai-log').scrollHeight;
+}
+$('ai-form').onsubmit = async e => {
+  e.preventDefault();
+  const content = $('ai-input').value.trim();
+  if (!content || aiPending || !checkSession()) return;
+  const request = aiPending = new AbortController();
+  const timeout = setTimeout(()=>request.abort(),42000);
+  const question = {role:'user',content};
+  $('ai-alt').hidden = $('ai-example').hidden = $('ai-input').disabled = $('ai-send').disabled = true;
+  $('ai-state').textContent = 'Đang hỏi AI…';
+  try {
+    const response = await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},signal:request.signal,
+      body:JSON.stringify({action:'chat',ticket:sessionKey.ticket,messages:[...aiHistory,question]})});
+    const result = await response.json().catch(()=>({}));
+    if (aiPending !== request || !checkSession()) return;
+    if (!response.ok || !result.answer) {
+      $('ai-state').textContent = response.status===400 || result.code==='missing_key' || result.code==='invalid_key'
+        ? 'Chưa kết nối OpenAI. Bạn có thể sao chép câu hỏi rồi mở ChatGPT.'
+        : response.status===429 ? 'Đã chạm giới hạn API. Hãy kiểm tra hạn mức hoặc thử lại sau.'
+        : response.status===401 ? 'Phiên đã hết hạn. Hãy mở lại ví.' : 'AI chưa phản hồi. Hãy thử lại.';
+      $('ai-alt').hidden = false;
+      return;
+    }
+    aiHistory = [...aiHistory,question,{role:'assistant',content:result.answer.slice(0,4000)}].slice(-6);
+    aiLine(content,true);
+    aiLine(result.answer,false);
+    $('ai-input').value = $('ai-state').textContent = '';
+  } catch {
+    if (request === aiPending) {
+      $('ai-state').textContent = 'Chưa nhận được câu trả lời. Hãy kiểm tra mạng và thử lại.';
+      $('ai-alt').hidden = false;
+    }
+  } finally {
+    clearTimeout(timeout);
+    if (request === aiPending) {
+      aiPending = null;
+      $('ai-send').disabled = $('ai-input').disabled = false;
+      $('ai-example').hidden = !!aiHistory.length;
+    }
+  }
+};
 function lock() {
+  clearChat();
+  $('ai-box').close();
   $('face-setup').close();
   resetFaceSetup();
   $('face-status').textContent = '';
@@ -1354,7 +1445,7 @@ $('remove').onclick = () => {
 };
 $('eye').onclick=()=>{hidden=!hidden;render()};$('search').oninput=render;$('lock').onclick=lock;document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('settings').hidden=b.dataset.go!=='settings';$(b.dataset.go).scrollIntoView({behavior:'smooth'})});
 async function synchronize(rows) {
-  const activeDialog = ['face-setup','goal-editor','fund-editor','transaction','editor'].map($).find(dialog => dialog.open);
+  const activeDialog = ['ai-box','face-setup','goal-editor','fund-editor','transaction','editor'].map($).find(dialog => dialog.open);
   if (busy || !checkSession() || (!rows && activeDialog)) return;
   busy = true;
   const key = sessionKey;
