@@ -355,6 +355,55 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:sp
   <label id="quote-box">Đơn giá hiện tại (₫)<input type="number" id="unit-price" min="0" step="any" inputmode="decimal"></label>
   <small id="valuation"></small>
 </fieldset><label>Ghi chú<input id="asset-note" maxlength="100" placeholder="Không bắt buộc"></label><button id="asset-save">Lưu</button> <button type="button" id="cancel">Hủy</button> <button type="button" id="remove">Xóa</button></form></dialog><script>
+
+/* Vietnamese monetary input display; existing calculations continue to read raw numbers. */
+function installMoneyInputs(){
+  const ids=['goal-target','reserve','fund-value','value-vnd','amount','buy-rate','principal','unit-price'];
+  const native=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  for(const id of ids){
+    const el=document.getElementById(id);
+    if(!el)continue;
+    const decimal=el.step==='any', min=el.min, max=el.max;
+    const initial=native.get.call(el);
+    const raw=()=>native.get.call(el).replace(/\./g,'').replace(',','.');
+    const format=v=>{
+      const parts=v.split('.');
+      return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(parts.length>1?','+parts[1]:'');
+    };
+    const validate=()=>{
+      const v=raw(), n=Number(v);
+      el.setCustomValidity(v!==''&&(!Number.isFinite(n)||!/^\d+(?:\.\d*)?$/.test(v)||(!decimal&&!Number.isSafeInteger(n))||(min!==''&&n<Number(min))||(max!==''&&n>Number(max)))?'Kiểm tra số tiền đã nhập.':'');
+    };
+    el.type='text';
+    el.inputMode=decimal?'decimal':'numeric';
+    Object.defineProperty(el,'value',{configurable:true,get:raw,set(v){
+      let str=String(v??'');
+      if(!/^\d*(?:\.\d*)?$/.test(str))str='';
+      native.set.call(el,format(str));validate();
+    }});
+    el.value=initial;
+    el.defaultValue=native.get.call(el);
+    el.addEventListener('input',()=>{
+      const before=native.get.call(el), caret=el.selectionStart??before.length;
+      const count=before.slice(0,caret).replace(/[^\d,]/g,'').length;
+      let cleaned=before.replace(/[^\d,]/g,'');
+      if(decimal){const i=cleaned.indexOf(',');if(i>=0)cleaned=cleaned.slice(0,i+1)+cleaned.slice(i+1).replace(/,/g,'');}
+      else cleaned=cleaned.replace(/,/g,'');
+      const out=format(cleaned.replace(',','.'));
+      native.set.call(el,out);validate();
+      let p=0,k=0;while(p<out.length&&k<count){if(/[\d,]/.test(out[p]))k++;p++;}
+      el.setSelectionRange(p,p);
+    });
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Backspace'&&el.selectionStart===el.selectionEnd&&native.get.call(el)[el.selectionStart-1]==='.'){
+        const p=el.selectionStart;el.setSelectionRange(p-1,p-1);
+      }
+    });
+    el.form?.addEventListener('reset',()=>queueMicrotask(validate));
+  }
+}
+installMoneyInputs();
+
 const $=id=>document.getElementById(id), groups=['Tiền mặt','Tiết kiệm','Đầu tư','Khác','Nợ'], colors=['#b67b38','#d9a83d','#922b32','#79513b','#4c3330'];let data=[],hidden=false,idx=-1,sha=null,busy=false,timer;const fmt=n=>hidden?'••••••':n.toLocaleString('vi-VN')+' ₫';
 const api = 'https://money-save-api.keniz1991.workers.dev/wallet';
 async function requestWallet(body) {
